@@ -18,8 +18,8 @@ public class OpticFormForm : ToolForm
     private readonly L.OpticLayout _layout = new();
     private readonly PixelView _sheetView = new() { Cursor = Cursors.Hand };
     private readonly PixelView _marksView = new(), _keyView = new(), _resView = new();
-    private readonly Label _score = new() { AutoSize = true, Margin = new Padding(10, 6, 0, 0), Font = new Font("Segoe UI", 12f, FontStyle.Bold), ForeColor = Color.DarkGreen };
-    private readonly CheckBox _editKey = new() { Text = "Tıklama cevap anahtarını değiştirsin", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
+    private readonly Label _score = new() { AutoSize = true, Margin = new Padding(10, 6, 0, 0), Font = Theme.Sans(12f, FontStyle.Bold) };
+    private readonly StudioCheckBox _editKey = new() { Text = "Tıklama cevap anahtarını değiştirsin", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
     private readonly int[] _key;
     private readonly bool[,] _student;
     private readonly Random _rnd = new();

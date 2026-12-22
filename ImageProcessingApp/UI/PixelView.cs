@@ -23,7 +23,6 @@ public class PixelView : Control
     {
         DoubleBuffered = true;
         SetStyle(ControlStyles.ResizeRedraw, true);
-        BackColor = Color.FromArgb(235, 235, 235);
     }
 
     public Bitmap Image
@@ -60,6 +59,13 @@ public class PixelView : Control
         int y = (int)((c.Y - r.Y) * _image.Height / r.Height);
         p = new Point(Math.Clamp(x, 0, _image.Width - 1), Math.Clamp(y, 0, _image.Height - 1));
         return true;
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        e.Graphics.Clear(Theme.Colors.Stage);
+        using var border = new Pen(Theme.Colors.Border);
+        e.Graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
     }
 
     protected override void OnPaint(PaintEventArgs e)

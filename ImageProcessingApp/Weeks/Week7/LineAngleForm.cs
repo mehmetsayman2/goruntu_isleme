@@ -14,13 +14,13 @@ namespace ImageProcessingApp.Weeks.Week7;
 public class LineAngleForm : ToolForm
 {
     private const int CanvasSize = 400;
-    private readonly PixelView _canvas = new() { Cursor = Cursors.Cross, BackColor = Color.DimGray };
+    private readonly PixelView _canvas = new() { Cursor = Cursors.Cross };
     private readonly PixelView _edges = new();
-    private readonly RadioButton _straight = new() { Text = "Düz çizgi (sürükle)", AutoSize = true, Checked = true, Margin = new Padding(6, 7, 0, 0) };
-    private readonly RadioButton _free = new() { Text = "Serbest / dağınık çizim", AutoSize = true, Margin = new Padding(6, 7, 0, 0) };
+    private readonly StudioRadioButton _straight = new() { Text = "Düz çizgi (sürükle)", AutoSize = true, Checked = true, Margin = new Padding(6, 7, 0, 0) };
+    private readonly StudioRadioButton _free = new() { Text = "Serbest / dağınık çizim", AutoSize = true, Margin = new Padding(6, 7, 0, 0) };
     private readonly NumericUpDown _thickness = new() { Minimum = 1, Maximum = 15, Value = 3, Width = 45 };
     private readonly NumericUpDown _smooth = new() { Minimum = 1, Maximum = 21, Value = 9, Increment = 2, Width = 45 };
-    private readonly ComboBox _compassType = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
+    private readonly StudioComboBox _compassType = new() { Width = 170 };
     private TextBox _angleIn, _true, _sobel, _compass, _sobelErr, _compassErr;
 
     private Bitmap _drawing = new(CanvasSize, CanvasSize);
@@ -186,7 +186,7 @@ public class LineAngleForm : ToolForm
         if (!double.TryParse(_angleIn.Text.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out double angle))
         {
-            MessageBox.Show(this, "Geçerli bir açı yazın (ör. 30).", "Açı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            StudioMessage.Show(this, "Geçerli bir açı yazın (ör. 30).", "Açı");
             return;
         }
         double rad = angle * Math.PI / 180, dx = Math.Cos(rad), dy = -Math.Sin(rad);

@@ -22,7 +22,7 @@ public class NightVisionForm : ToolForm
     private readonly SliderRow _midOut = new("Orta nokta (çıkış)", 1, 254, 128, 130);
     private readonly SliderRow _radius = new("Işık yarıçapı", 10, 600, 150, 130);
     private readonly SliderRow _amount = new("Işık artışı %", 0, 300, 0, 130);
-    private readonly CheckBox _green = new() { Text = "Yeşil gece görüş tonu", AutoSize = true, Margin = new Padding(6, 8, 12, 0) };
+    private readonly StudioCheckBox _green = new() { Text = "Yeşil gece görüş tonu", AutoSize = true, Margin = new Padding(6, 8, 12, 0) };
     private Point? _lightCenter;
     private bool _suspend;
 

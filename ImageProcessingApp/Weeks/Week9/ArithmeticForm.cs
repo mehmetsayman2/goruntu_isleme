@@ -11,10 +11,10 @@ namespace ImageProcessingApp.Weeks.Week9;
 public class ArithmeticForm : ToolForm
 {
     private readonly PixelView _v1 = new(), _v2 = new(), _res = new();
-    private readonly ComboBox _op = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
-    private readonly ComboBox _overflow = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+    private readonly StudioComboBox _op = new() { Width = 260 };
+    private readonly StudioComboBox _overflow = new() { Width = 260 };
     private readonly SliderRow _c = new("Sabit / oran x100", 0, 500, 150, 120) { Width = 450, Dock = DockStyle.None };
-    private readonly Label _range = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = new Font("Segoe UI", 9f, FontStyle.Bold) };
+    private readonly Label _range = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = Theme.Sans(9f, FontStyle.Bold) };
     private RgbImage _img1, _img2;
 
     public ArithmeticForm(RgbImage input) : base("Hafta 9: Aritmetik Operatörler", input)

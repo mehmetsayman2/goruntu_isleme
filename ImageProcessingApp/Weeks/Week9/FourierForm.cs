@@ -14,8 +14,8 @@ public class FourierForm : ToolForm
     private readonly PixelView _orig = new(), _spec = new(), _res = new();
     private readonly Label _specCaption = Ui.Caption("Genlik spektrumu (log ölçek)");
     private readonly Label _resCaption = Ui.Caption("Sonuç");
-    private readonly ComboBox _op = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 250 };
-    private readonly ComboBox _filter = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 230 };
+    private readonly StudioComboBox _op = new() { Width = 250 };
+    private readonly StudioComboBox _filter = new() { Width = 230 };
     private readonly SliderRow _cutoff = new("Kesim yarıçapı", 1, 128, 30, 100) { Width = 360, Dock = DockStyle.None };
     private Complex[,] _freq;
 

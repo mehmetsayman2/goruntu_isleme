@@ -23,7 +23,7 @@ public class MorphologyForm : ToolForm
     private readonly ToolStripMenuItem[] _ops;
     private readonly ToolStripMenuItem _rangeMode = new("Renk aralığı (ikili maske)") { Checked = true };
     private readonly ToolStripMenuItem _grayMode = new("Gri tonlu (tüm resim, tuz-biber için)");
-    private readonly Label _state = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = new Font("Segoe UI", 9f, FontStyle.Bold) };
+    private readonly Label _state = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = Theme.Sans(9f, FontStyle.Bold) };
     private RgbImage _input;
     private RgbImage _output;
 

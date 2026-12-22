@@ -11,13 +11,13 @@ namespace ImageProcessingApp.Weeks.Week10;
 public class BitPlaneForm : ToolForm
 {
     private readonly PixelView _orig = new(), _res = new(), _diff = new();
-    private readonly CheckBox[] _bits = new CheckBox[8];
+    private readonly StudioCheckBox[] _bits = new StudioCheckBox[8];
     private readonly SliderRow _scale = new("Ölçek", 1, 255, 1, 50) { Width = 280, Dock = DockStyle.None };
     private readonly SliderRow _shift = new("Kaydırma (− sağa, + sola)", -7, 7, 0, 160) { Width = 380, Dock = DockStyle.None };
-    private readonly CheckBox _clamp = new() { Text = "Taşanı 255'te kırp", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
-    private readonly CheckBox _rotate = new() { Text = "Dairesel kaydır", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
-    private readonly CheckBox _gray = new() { Text = "Gri resimle çalış", AutoSize = true, Checked = true, Margin = new Padding(8, 8, 0, 0) };
-    private readonly Label _mask = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0), Font = new Font("Consolas", 10f, FontStyle.Bold) };
+    private readonly StudioCheckBox _clamp = new() { Text = "Taşanı 255'te kırp", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _rotate = new() { Text = "Dairesel kaydır", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _gray = new() { Text = "Gri resimle çalış", AutoSize = true, Checked = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly Label _mask = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0), Font = Theme.Mono(10f) };
     private bool _busy;
 
     public BitPlaneForm(RgbImage input, int preset = 0) : base("Hafta 10: Bit Dilimleme, Bit Seçme ve Kaydırma", input)
@@ -26,14 +26,14 @@ public class BitPlaneForm : ToolForm
         row1.Controls.Add(new Label { Text = "Bırakılacak bitler:", AutoSize = true, Margin = new Padding(6, 8, 4, 0) });
         for (int b = 7; b >= 0; b--)
         {
-            _bits[b] = new CheckBox { Text = b.ToString(), AutoSize = true, Checked = true, Margin = new Padding(2, 8, 0, 0) };
+            _bits[b] = new StudioCheckBox { Text = b.ToString(), AutoSize = true, Checked = true, Margin = new Padding(2, 8, 0, 0) };
             _bits[b].CheckedChanged += (_, _) => { if (!_busy) Recompute(); };
             row1.Controls.Add(_bits[b]);
         }
         row1.Controls.Add(_mask);
-        row1.Controls.Add(Ui.Button("Sadece 7. bit (eşik 128)", (_, _) => Preset(1 << 7, 1), 170));
-        row1.Controls.Add(Ui.Button("Sadece 0. bit x255", (_, _) => Preset(1, 255), 140));
-        row1.Controls.Add(Ui.Button("0. bit hariç hepsi (Ödev 3)", (_, _) => Preset(0xFE, 1), 190));
+        row1.Controls.Add(Ui.Button("Sadece 7. bit (eşik 128)", (_, _) => Preset(1 << 7, 1), 150));
+        row1.Controls.Add(Ui.Button("Sadece 0. bit x255", (_, _) => Preset(1, 255), 125));
+        row1.Controls.Add(Ui.Button("0. bit hariç hepsi (Ödev 3)", (_, _) => Preset(0xFE, 1), 165));
         row1.Controls.Add(Ui.Button("Hepsi", (_, _) => Preset(0xFF, 1), 70));
         var row2 = Ui.Flow();
         row2.Controls.AddRange(new Control[] { _scale, _shift, _clamp, _rotate, _gray });

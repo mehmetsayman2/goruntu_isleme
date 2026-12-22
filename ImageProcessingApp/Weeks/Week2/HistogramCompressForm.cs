@@ -17,9 +17,9 @@ public class HistogramCompressForm : ToolForm
     private readonly HistogramView _histResult = new() { BarColor = Color.SlateBlue };
     private readonly SliderRow _hi = new("Üst sınır", 0, 255, 255);
     private readonly SliderRow _lo = new("Alt sınır", 0, 255, 0);
-    private readonly CheckBox _dual = new() { Text = "Çift sürgü (b)", AutoSize = true, Margin = new Padding(6, 8, 12, 0) };
+    private readonly StudioCheckBox _dual = new() { Text = "Çift sürgü (b)", AutoSize = true, Margin = new Padding(6, 8, 12, 0) };
     private readonly TextBox _tx, _ty, _tr, _tg, _tb;
-    private readonly Label _live = new() { AutoSize = true, Margin = new Padding(12, 9, 0, 0), ForeColor = Color.DimGray };
+    private readonly Label _live = new() { AutoSize = true, Margin = new Padding(12, 9, 0, 0) };
     private RgbImage _gray, _current;
 
     public HistogramCompressForm(RgbImage input) : base("Hafta 2 - Ödev 3: Histogram ile Resim Sıkıştırma", input)

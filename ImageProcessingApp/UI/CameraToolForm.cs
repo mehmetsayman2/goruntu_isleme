@@ -9,9 +9,9 @@ namespace ImageProcessingApp.UI;
 /// </summary>
 public abstract class CameraToolForm : ToolForm
 {
-    private readonly ComboBox _sourceBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 230 };
-    private readonly Button _startStop;
-    private readonly Label _fps = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0), ForeColor = Color.DimGray };
+    private readonly StudioComboBox _sourceBox = new() { Width = 230 };
+    private readonly StudioButton _startStop;
+    private readonly Label _fps = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
     private FrameSource _source;
     private DateTime _fpsStart = DateTime.Now;
     private int _fpsCount;
@@ -116,7 +116,7 @@ public abstract class CameraToolForm : ToolForm
             string hint = ex is UnauthorizedAccessException
                 ? "\n\nWindows Ayarlar → Gizlilik → Kamera bölümünden masaüstü uygulamalarının kameraya erişimine izin verin."
                 : "";
-            MessageBox.Show(this, "Görüntü kaynağı başlatılamadı:\n" + ex.Message + hint, "Kaynak", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            StudioMessage.Show(this, "Görüntü kaynağı başlatılamadı:\n" + ex.Message + hint, "Kaynak");
         }
     }
 

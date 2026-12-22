@@ -75,7 +75,7 @@ public class GrayContrastForm : ToolForm
     {
         int x1 = Ui.ParseInt(_x1, 0), x2 = Ui.ParseInt(_x2, 255);
         int y1 = Ui.ParseInt(_y1, 0), y2 = Ui.ParseInt(_y2, 255);
-        if (x1 == x2) { MessageBox.Show(this, "X1 ve X2 farklı olmalı."); return; }
+        if (x1 == x2) { StudioMessage.Show(this, "X1 ve X2 farklı olmalı."); return; }
         var img = Ops.ApplyLut(_gray, Week2Algorithms.StretchLut(x1, x2, y1, y2));
         ShowResult(_result, img);
         _histResult.SetHistogram(Ops.Histogram(img.R));

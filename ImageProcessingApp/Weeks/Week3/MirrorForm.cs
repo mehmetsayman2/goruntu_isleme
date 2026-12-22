@@ -15,7 +15,7 @@ public class MirrorForm : ToolForm
     private readonly PixelView _original = new() { Cursor = Cursors.Cross };
     private readonly PixelView _result = new();
     private readonly TextBox _angle = new() { Width = 50, Text = "45" };
-    private readonly CheckBox _bilinear = new() { Text = "İnterpolasyon", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
+    private readonly StudioCheckBox _bilinear = new() { Text = "İnterpolasyon", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
     private PointF? _a, _b;
     private double _x0, _y0, _theta;
     private bool _hasAxis;

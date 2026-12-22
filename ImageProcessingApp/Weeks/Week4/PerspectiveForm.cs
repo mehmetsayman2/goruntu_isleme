@@ -13,9 +13,9 @@ public class PerspectiveForm : ToolForm
 {
     private readonly PixelView _original = new() { Cursor = Cursors.Cross };
     private readonly PixelView _result = new();
-    private readonly ComboBox _view = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330 };
-    private readonly CheckBox _crop = new() { Text = "Sonucu a-b-c-d alanına kırp", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
-    private readonly Label _state = new() { AutoSize = true, Margin = new Padding(6, 8, 0, 0), Font = new Font("Segoe UI", 9f, FontStyle.Bold) };
+    private readonly StudioComboBox _view = new() { Width = 330 };
+    private readonly StudioCheckBox _crop = new() { Text = "Sonucu a-b-c-d alanına kırp", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
+    private readonly Label _state = new() { AutoSize = true, Margin = new Padding(6, 8, 0, 0), Font = Theme.Sans(9f, FontStyle.Bold) };
     private readonly List<PointF> _src = new();
     private readonly List<PointF> _dst = new();
     private MaskedImage _forward, _filled, _inverse;
@@ -78,7 +78,7 @@ public class PerspectiveForm : ToolForm
     /// <summary>a-b-c-d noktalarını 1-2-3-4'ü çevreleyen dikdörtgenin köşeleri yapar (tabela düzeltme).</summary>
     private void AutoRectangle()
     {
-        if (_src.Count < 4) { MessageBox.Show(this, "Önce 1, 2, 3, 4 noktalarına tıklayın (sol üst, sağ üst, sağ alt, sol alt)."); return; }
+        if (_src.Count < 4) { StudioMessage.Show(this, "Önce 1, 2, 3, 4 noktalarına tıklayın (sol üst, sağ üst, sağ alt, sol alt)."); return; }
         float x0 = _src.Min(p => p.X), x1 = _src.Max(p => p.X), y0 = _src.Min(p => p.Y), y1 = _src.Max(p => p.Y);
         _dst.Clear();
         _dst.AddRange(new[] { new PointF(x0, y0), new PointF(x1, y0), new PointF(x1, y1), new PointF(x0, y1) });
@@ -112,7 +112,7 @@ public class PerspectiveForm : ToolForm
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Hesaplanamadı");
+            StudioMessage.Show(this, ex.Message, "Hesaplanamadı");
         }
     }
 

@@ -15,8 +15,8 @@ namespace ImageProcessingApp.Weeks.Week9;
 public class BeltForm : CameraToolForm
 {
     private readonly PixelView _frameView = new(), _bgView = new(), _maskView = new();
-    private readonly RadioButton _simple = new() { Text = "Basit: fark + sabit eşik", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly RadioButton _robust = new() { Text = "Işığa dayanıklı: oran + bağıl fark + güncelleme", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _simple = new() { Text = "Basit: fark + sabit eşik", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _robust = new() { Text = "Işığa dayanıklı: oran + bağıl fark + güncelleme", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
     private readonly SliderRow _thr = new("Eşik", 1, 150, 40, 60) { Width = 260, Dock = DockStyle.None };
     private readonly SliderRow _ratio = new("Bağıl fark %", 3, 60, 15, 90) { Width = 280, Dock = DockStyle.None };
     private readonly SliderRow _alpha = new("Güncelleme %", 0, 50, 15, 90) { Width = 280, Dock = DockStyle.None };

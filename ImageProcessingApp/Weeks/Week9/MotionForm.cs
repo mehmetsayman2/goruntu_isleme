@@ -31,8 +31,8 @@ public class MotionForm : CameraToolForm
     private readonly SliderRow _minArea = new("En küçük alan", 0, 3000, 150, 90) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _fov = new("Görüş açısı (°)", 20, 120, 60, 100) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _minAge = new("En az kare", 1, 10, 3, 80) { Width = 260, Dock = DockStyle.None };
-    private readonly CheckBox _update = new() { Text = "Arka planı yavaşça güncelle", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
-    private readonly CheckBox _save = new() { Text = "Hareket olunca kareyi kaydet", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _update = new() { Text = "Arka planı yavaşça güncelle", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _save = new() { Text = "Hareket olunca kareyi kaydet", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
     private readonly A9.Tracker _tracker = new();
     private double[,] _bg;
     private string _saveFolder;

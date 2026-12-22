@@ -41,14 +41,27 @@ public static class Ui
     {
         Text = text,
         Dock = DockStyle.Fill,
-        Height = 22,
-        TextAlign = ContentAlignment.MiddleCenter,
-        Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+        Height = 24,
+        TextAlign = ContentAlignment.MiddleLeft,
+        AutoEllipsis = true,
+        Font = Theme.Sans(9f, FontStyle.Bold),
     };
 
-    public static Button Button(string text, EventHandler click, int width = 150)
+    /// <summary>Pencerenin altındaki durum satırı.</summary>
+    public static Label StatusLine()
     {
-        var b = new Button { Text = text, Width = width, Height = 30, Margin = new Padding(4) };
+        var label = new Label { Dock = DockStyle.Bottom, Height = 28, Padding = new Padding(12, 0, 12, 0), TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true };
+        label.Paint += (_, e) =>
+        {
+            using var line = new Pen(Theme.Colors.Border);
+            e.Graphics.DrawLine(line, 0, 0, label.Width, 0);
+        };
+        return label;
+    }
+
+    public static StudioButton Button(string text, EventHandler click, int width = 150)
+    {
+        var b = new StudioButton { Text = text, Width = width, Height = 30, Margin = new Padding(4) };
         b.Click += click;
         return b;
     }

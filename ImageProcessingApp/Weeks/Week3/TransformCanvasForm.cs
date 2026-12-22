@@ -23,11 +23,11 @@ public enum CanvasMode
 public class TransformCanvasForm : ToolForm
 {
     private readonly CanvasView _canvas = new() { Dock = DockStyle.Fill };
-    private readonly Dictionary<CanvasMode, RadioButton> _modeButtons = new();
-    private readonly ComboBox _sampling = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 230 };
+    private readonly Dictionary<CanvasMode, StudioRadioButton> _modeButtons = new();
+    private readonly StudioComboBox _sampling = new() { Width = 230 };
     private readonly TextBox _angle = new() { Width = 50, Text = "30" };
-    private readonly Button _rotateButton;
-    private readonly Label _help = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), ForeColor = Color.DimGray };
+    private readonly StudioButton _rotateButton;
+    private readonly Label _help = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
 
     private CanvasMode _mode;
     private Affine _m = Affine.Identity;
@@ -81,7 +81,7 @@ public class TransformCanvasForm : ToolForm
 
     private void AddMode(FlowLayoutPanel p, CanvasMode mode, string text)
     {
-        var rb = new RadioButton { Text = text, AutoSize = true, Appearance = Appearance.Button, Margin = new Padding(3) };
+        var rb = new StudioRadioButton { Text = text, AutoSize = true, Appearance = Appearance.Button, Margin = new Padding(3) };
         rb.CheckedChanged += (_, _) => { if (rb.Checked) SetMode(mode); };
         _modeButtons[mode] = rb;
         p.Controls.Add(rb);
@@ -227,10 +227,10 @@ public class TransformCanvasForm : ToolForm
 
     private void RotateAtPivot()
     {
-        if (_pivot is not Point p) { MessageBox.Show(this, "Önce resim üzerinde döndürme noktasına tıklayın."); return; }
+        if (_pivot is not Point p) { StudioMessage.Show(this, "Önce resim üzerinde döndürme noktasına tıklayın."); return; }
         if (!double.TryParse(_angle.Text.Replace(',', '.'), System.Globalization.NumberStyles.Float,
                              System.Globalization.CultureInfo.InvariantCulture, out double deg))
-        { MessageBox.Show(this, "Açı sayı olmalı."); return; }
+        { StudioMessage.Show(this, "Açı sayı olmalı."); return; }
         _m = Affine.RotateAround(deg * Math.PI / 180, p.X, p.Y) * _m;
         _pivot = null;   // döndürmeden sonra işaret kalkar
         Render();

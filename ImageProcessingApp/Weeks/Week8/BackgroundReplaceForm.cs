@@ -13,7 +13,7 @@ public class BackgroundReplaceForm : ToolForm
 {
     private readonly PixelView _left = new() { Cursor = Cursors.Cross };
     private readonly PixelView _right = new();
-    private readonly ComboBox _view = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
+    private readonly StudioComboBox _view = new() { Width = 190 };
     private readonly SliderRow _tol = new("Renk toleransı", 5, 160, 40, 110);
     private readonly SliderRow _feather = new("Kenar yumuşatma", 0, 10, 2, 110);
     private RgbImage _person;
@@ -80,7 +80,7 @@ public class BackgroundReplaceForm : ToolForm
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Resim açılamadı:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            StudioMessage.Show(this, "Resim açılamadı:\n" + ex.Message, "Hata");
         }
     }
 

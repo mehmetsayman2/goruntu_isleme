@@ -1,235 +1,256 @@
-using ImageProcessingApp.Core;
-using ImageProcessingApp.UI;
-using ImageProcessingApp.Weeks;
 using System.Drawing.Imaging;
+using System.Text.Json;
+using ImageProcessingApp.Core;
+using ImageProcessingApp.Studio;
+using ImageProcessingApp.UI;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 
 namespace ImageProcessingApp;
 
 /// <summary>
-/// Ana pencere: solda gelen (açılan) resim, sağda seçilen ödevin sonuçları.
-/// Her hafta menüde ayrı bir başlık olarak yer alır.
+/// Ana pencere. Arayüz (Optik Stüdyo, React) WebView2 içinde çalışır; bu sınıf onu açar,
+/// gelen JSON mesajlarını StudioService'e iletir ve dosya pencerelerini gösterir.
+/// Görüntü işlemenin tamamı C# tarafında yapılır.
 /// </summary>
-public class MainForm : Form, IAppHost
+public class MainForm : FramelessForm
 {
-    // Yeni hafta eklemek için bu listeye bir satır eklemek yeterli.
-    public static readonly IWeek[] Weeks =
-    {
-        new Week1(),
-        new Week2Assignments(),
-        new Week3Assignments(),
-        new Week4Assignments(),
-        new Week5Assignments(),
-        new Week6Assignments(),
-        new Week7Assignments(),
-        new Week8Assignments(),
-        new Week9Assignments(),
-        new Week10Assignments(),
-        new Week11Assignments(),
-    };
+    // ".example" gerçek bir adres olamaz; istekler internete çıkmadan burada karşılanır.
+    private const string Origin = "https://optik-studyo.example";
 
-    private readonly PixelView _inputView;
-    private readonly FlowLayoutPanel _results;
-    private readonly Label _description;
-    private readonly ToolStripStatusLabel _status;
-    private readonly ToolStripStatusLabel _pixelInfo;
-    private readonly ToolStripComboBox _boxSize;
+    private static readonly string DataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OptikStudyo");
+    private static readonly string ThemeFile = Path.Combine(DataFolder, "tema.txt");
 
-    private RgbImage _input;
-    private string _inputName = "Örnek resim";
-    private List<ImageResult> _lastResults = new();
-    private Assignment _lastAssignment;
+    private readonly WebView2 _web = new() { Dock = DockStyle.Fill };
+    private readonly StudioService _studio = new();
 
     public MainForm()
     {
-        Text = "Görüntü İşleme Ödevleri";
-        Width = 1400;
+        Text = "Optik Stüdyo - Görüntü İşleme Ödevleri";
+        Width = 1440;
         Height = 900;
+        MinimumSize = LogicalToDeviceUnits(new Size(1100, 680));
         StartPosition = FormStartPosition.CenterScreen;
-        Font = new Font("Segoe UI", 9f);
-
-        // ---- Menü
-        var menu = new MenuStrip();
-        var file = new ToolStripMenuItem("Dosya");
-        file.DropDownItems.Add(new ToolStripMenuItem("Resim Aç...", null, (_, _) => OpenImage(), Keys.Control | Keys.O));
-        file.DropDownItems.Add("Örnek Resmi Kullan", null, (_, _) => SetInput(SampleImage.Create(), "Örnek resim"));
-        file.DropDownItems.Add(new ToolStripMenuItem("Sonuçları Klasöre Kaydet...", null, (_, _) => SaveAllResults(), Keys.Control | Keys.S));
-        file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add("Çıkış", null, (_, _) => Close());
-        menu.Items.Add(file);
-
-        foreach (var week in Weeks)
-        {
-            var weekMenu = new ToolStripMenuItem(week.Title);
-            foreach (var a in week.Assignments)
-            {
-                var item = new ToolStripMenuItem(a.Name) { ToolTipText = a.Description };
-                item.Click += (_, _) => RunAssignment(a);
-                weekMenu.DropDownItems.Add(item);
-            }
-            menu.Items.Add(weekMenu);
-        }
-
-        var view = new ToolStripMenuItem("Görünüm");
-        _boxSize = new ToolStripComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        _boxSize.Items.AddRange(new object[] { "Küçük kutular (200)", "Orta kutular (300)", "Büyük kutular (450)" });
-        _boxSize.SelectedIndex = 1;
-        _boxSize.SelectedIndexChanged += (_, _) => ShowResults(_lastResults);
-        view.DropDownItems.Add(_boxSize);
-        menu.Items.Add(view);
-
-        MainMenuStrip = menu;
-
-        // ---- Durum çubuğu
-        var status = new StatusStrip();
-        _status = new ToolStripStatusLabel("Hazır") { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
-        _pixelInfo = new ToolStripStatusLabel("");
-        status.Items.Add(_status);
-        status.Items.Add(_pixelInfo);
-
-        // ---- Sol: gelen resim
-        var split = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 380, FixedPanel = FixedPanel.Panel1 };
-        var inputTitle = new Label
-        {
-            Text = "Gelen Resim",
-            Dock = DockStyle.Top,
-            Height = 28,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-        };
-        _inputView = new PixelView { Dock = DockStyle.Fill };
-        _inputView.PixelHover += ShowPixel;
-        var openButton = new Button { Text = "Resim Aç...", Dock = DockStyle.Bottom, Height = 34 };
-        openButton.Click += (_, _) => OpenImage();
-        split.Panel1.Controls.Add(_inputView);
-        split.Panel1.Controls.Add(inputTitle);
-        split.Panel1.Controls.Add(openButton);
-
-        // ---- Sağ: sonuçlar
-        _description = new Label
-        {
-            Dock = DockStyle.Top,
-            Height = 48,
-            Padding = new Padding(8, 4, 8, 4),
-            Font = new Font("Segoe UI", 9.5f),
-            Text = "Menüden bir hafta ve ödev seçin. Sonuç resimlerine çift tıklayarak büyük açabilir ve kaydedebilirsiniz.",
-        };
-        _results = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoScroll = true,
-            BackColor = Color.FromArgb(245, 245, 245),
-            Padding = new Padding(6),
-        };
-        split.Panel2.Controls.Add(_results);
-        split.Panel2.Controls.Add(_description);
-
-        Controls.Add(split);
-        Controls.Add(status);
-        Controls.Add(menu);
-
-        SetInput(SampleImage.Create(), "Örnek resim");
+        WindowState = FormWindowState.Maximized;
+        // Son kullanılan tema: arayüz yüklenene kadar pencere doğru renkte beklesin
+        Theme.Set(File.Exists(ThemeFile) && File.ReadAllText(ThemeFile) == "dark");
+        ApplyTheme();
+        Theme.Changed += ApplyTheme;
+        Controls.Add(_web);
+        Load += async (_, _) => await StartUiAsync();
+        Activated += (_, _) => PostWindowState();
+        Deactivate += (_, _) => PostWindowState();
     }
 
-    // ------------------------------------------------------------ IAppHost
-    public RgbImage InputImage => _input;
+    private void ApplyTheme() => BackColor = _web.DefaultBackgroundColor = Theme.Colors.Bg;
 
-    public int? AskNumber(string title, string label, int defaultValue, int min, int max)
+    // Başlık çubuğu arayüzün içindedir (App.tsx). Pencerenin üstündeki ince şerit boyutlandırma içindir.
+    protected override void OnResize(EventArgs e)
     {
-        using var dlg = new NumberInputDialog(title, label, defaultValue, min, max);
-        return dlg.ShowDialog(this) == DialogResult.OK ? dlg.Value : null;
+        base.OnResize(e);
+        Padding = new Padding(0, TopGrip, 0, 0);
+        PostWindowState();
     }
 
-    // ------------------------------------------------------------ İşlemler
-    private void OpenImage()
+    private void PostWindowState()
+    {
+        if (_web?.CoreWebView2 != null)
+            Post("WINDOW_STATE", new { maximized = WindowState == FormWindowState.Maximized, active = ActiveForm == this });
+    }
+
+    private async Task StartUiAsync()
+    {
+        try
+        {
+            await _web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, DataFolder));
+
+            var core = _web.CoreWebView2;
+            core.Settings.IsStatusBarEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;     // F5, Ctrl+P gibi tarayıcı kısayolları
+            core.Settings.IsNonClientRegionSupportEnabled = true;       // CSS app-region: drag → pencere sürükleme
+            core.AddWebResourceRequestedFilter(Origin + "/*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += OnResourceRequested;
+            core.WebMessageReceived += OnMessage;
+            core.Navigate(Origin + "/index.html");
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            ShowError("Bu program Microsoft Edge WebView2 bileşenini kullanır ve bilgisayarda bulunamadı.\n\n" +
+                      "Şu adresten ücretsiz kurup programı yeniden açın:\nhttps://go.microsoft.com/fwlink/p/?LinkId=2124703");
+            Close();
+        }
+        catch (Exception ex)
+        {
+            ShowError("Arayüz açılamadı:\n" + ex.Message);
+            Close();
+        }
+    }
+
+    // ------------------------------------------------------------ Dosya istekleri (arayüz ve sonuç resimleri)
+    private async void OnResourceRequested(object sender, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        var deferral = e.GetDeferral();      // resim arka planda hazırlanırken istek bekletilir
+        try
+        {
+            var uri = new Uri(e.Request.Uri);
+            Stream body;
+            string type = UiAssets.ContentType(uri.AbsolutePath);
+            if (uri.AbsolutePath.StartsWith("/img/"))
+            {
+                int thumb = uri.Query.StartsWith("?w=") && int.TryParse(uri.Query[3..], out int w) ? w : 0;
+                var image = await Task.Run(() => _studio.GetImage(uri.AbsolutePath, thumb));
+                if (thumb > 0) type = "image/png";
+                body = image == null ? null : new MemoryStream(image);
+            }
+            else body = UiAssets.Open(uri.AbsolutePath);
+
+            e.Response = body == null
+                ? _web.CoreWebView2.Environment.CreateWebResourceResponse(null, 404, "Not Found", "")
+                : _web.CoreWebView2.Environment.CreateWebResourceResponse(body, 200, "OK",
+                    $"Content-Type: {type}\r\nCache-Control: no-store");
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+                e.Response = _web.CoreWebView2.Environment.CreateWebResourceResponse(null, 500, "Error", "");
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+        finally { deferral.Complete(); }
+    }
+
+    // ------------------------------------------------------------ Mesajlar
+    private void Post(string type, object payload)
+    {
+        if (!IsDisposed)
+            _web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { type, payload }, StudioService.Json));
+    }
+
+    private async void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(e.WebMessageAsJson);
+            // WebView2 olayının içinden çık: açılan dosya pencereleri arayüzü kilitlemesin
+            await Task.Yield();
+            var payload = doc.RootElement.GetProperty("payload").Clone();
+            switch (doc.RootElement.GetProperty("type").GetString())
+            {
+                case "UI_READY":
+                    _studio.Restart();
+                    PostWindowState();
+                    Post("CATALOG", StudioService.Catalog());
+                    Post("IMAGE_FROM_CSHARP", _studio.UseSampleImage());
+                    break;
+
+                case "THEME":
+                    bool dark = GetText(payload, "theme") == "dark";
+                    Theme.Set(dark);
+                    File.WriteAllText(ThemeFile, dark ? "dark" : "light");
+                    break;
+
+                case "WINDOW":
+                    WindowCommand(GetText(payload, "action"));
+                    break;
+
+                case "SAMPLE_SELECTED":
+                    Post("IMAGE_FROM_CSHARP", OpenSample(GetText(payload, "sampleId"), GetText(payload, "name")));
+                    break;
+
+                case "OPEN_NATIVE_FILE":
+                    OpenFromDialog();
+                    break;
+
+                case "DROP_FILE":
+                    Post("IMAGE_FROM_CSHARP", _studio.LoadDataUrl(GetText(payload, "dataUrl"), GetText(payload, "fileName")));
+                    break;
+
+                case "APPLY_PIPELINE":
+                    var result = await _studio.RunAsync(payload.Deserialize<RunRequest>(StudioService.Json));
+                    if (result != null) Post("PIPELINE_RESULT", result);
+                    break;
+
+                case "OPEN_TOOL":
+                    var request = payload.Deserialize<RunRequest>(StudioService.Json);
+                    var host = new ToolHost(_studio.Source);
+                    StudioService.Find(request.AssignmentId).OpenForm(host).Show(this);
+                    break;
+
+                case "EXPORT_IMAGE":
+                    ExportOne(payload.GetProperty("index").GetInt32());
+                    break;
+
+                case "EXPORT_ALL":
+                    ExportAll();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Post("HOST_ERROR", new { message = ex.Message });
+        }
+    }
+
+    private void WindowCommand(string action)
+    {
+        switch (action)
+        {
+            case "minimize": WindowState = FormWindowState.Minimized; break;
+            case "maximize": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
+            case "close": Close(); break;
+        }
+    }
+
+    private static string GetText(JsonElement payload, string name) => payload.GetProperty(name).GetString() ?? "";
+
+    /// <summary>Etkileşimli ödev pencerelerine açık resmi veren host.</summary>
+    private sealed class ToolHost : IAppHost
+    {
+        public ToolHost(RgbImage input) => InputImage = input;
+        public RgbImage InputImage { get; }
+        public int? AskNumber(string title, string label, int defaultValue, int min, int max) => defaultValue;
+    }
+
+    // ------------------------------------------------------------ Açma ve kaydetme
+    private SourcePayload OpenSample(string id, string name)
+    {
+        if (id == "default") return _studio.UseSampleImage();
+        using var stream = UiAssets.Open($"samples/{id}.jpg") ?? throw new FileNotFoundException("Örnek resim bulunamadı: " + id);
+        return _studio.Load(stream, name, id);
+    }
+
+    private void OpenFromDialog()
     {
         using var dlg = new OpenFileDialog { Filter = ImageFiles.OpenFilter };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-        try
-        {
-            using var bmp = new Bitmap(dlg.FileName);
-            SetInput(RgbImage.FromBitmap(bmp), Path.GetFileName(dlg.FileName));
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Resim açılamadı:\n" + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        using var fs = File.OpenRead(dlg.FileName);
+        Post("IMAGE_FROM_CSHARP", _studio.Load(fs, Path.GetFileName(dlg.FileName)));
     }
 
-    private void SetInput(RgbImage img, string name)
+    private void ExportOne(int index)
     {
-        _input = img;
-        _inputName = name;
-        _inputView.Image = img.ToBitmap();
-        _status.Text = $"Gelen resim: {name} ({img.Width}x{img.Height})";
+        var (name, results) = _studio.LastRun();
+        if (index < 0 || index >= results.Count) return;
+        var r = results[index];
+        lock (r) ImageFiles.SaveWithDialog(this, r.Image, ShortName(name) + "_" + r.Title);
     }
 
-    private void RunAssignment(Assignment a)
+    private void ExportAll()
     {
-        if (a.OpenForm != null)
-        {
-            // Etkileşimli ödev: kendi penceresini açar
-            try { a.OpenForm(this).Show(this); }
-            catch (Exception ex) { MessageBox.Show(this, ex.ToString(), "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error); }
-            return;
-        }
-        Cursor = Cursors.WaitCursor;
-        _status.Text = a.Name + " çalışıyor...";
-        Application.DoEvents();
-        try
-        {
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            var results = a.Run(this);
-            if (results == null) { _status.Text = "İptal edildi"; return; }
-            _lastAssignment = a;
-            _description.Text = a.Name + "\n" + a.Description;
-            ShowResults(results);
-            _status.Text = $"{a.Name} tamamlandı ({results.Count} görüntü, {sw.ElapsedMilliseconds} ms) - Gelen resim: {_inputName}";
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.ToString(), "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            _status.Text = "Hata oluştu";
-        }
-        finally { Cursor = Cursors.Default; }
-    }
-
-    private void ShowResults(List<ImageResult> results)
-    {
-        _lastResults = results;
-        int box = _boxSize.SelectedIndex switch { 0 => 200, 2 => 450, _ => 300 };
-
-        _results.SuspendLayout();
-        foreach (Control c in _results.Controls) c.Dispose();
-        _results.Controls.Clear();
-        foreach (var r in results)
-        {
-            var card = new ResultCard(r, box);
-            card.View.PixelHover += ShowPixel;
-            card.View.DoubleClick += (_, _) => new ViewerForm(r).Show(this);
-            _results.Controls.Add(card);
-        }
-        _results.ResumeLayout();
-    }
-
-    private void ShowPixel(Point p, Color c)
-        => _pixelInfo.Text = $"x = {p.X}, y = {p.Y}   R = {c.R}, G = {c.G}, B = {c.B}";
-
-    private void SaveAllResults()
-    {
-        if (_lastResults.Count == 0)
-        {
-            MessageBox.Show(this, "Kaydedilecek sonuç yok. Önce bir ödev çalıştırın.");
-            return;
-        }
+        var (name, results) = _studio.LastRun();
+        if (results.Count == 0) return;
         using var dlg = new FolderBrowserDialog { Description = "Sonuçların kaydedileceği klasör" };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
-
-        string prefix = ImageFiles.SafeName(_lastAssignment?.Name.Split(' ')[0] + "_" + _lastAssignment?.Name.Split(' ')[1]);
-        for (int i = 0; i < _lastResults.Count; i++)
-        {
-            string file = Path.Combine(dlg.SelectedPath, $"{prefix}_{i + 1:00}_{ImageFiles.SafeName(_lastResults[i].Title)}.png");
-            _lastResults[i].Image.Save(file, ImageFormat.Png);
-        }
-        _status.Text = $"{_lastResults.Count} resim kaydedildi: {dlg.SelectedPath}";
+        for (int i = 0; i < results.Count; i++)
+            lock (results[i])
+                results[i].Image.Save(Path.Combine(dlg.SelectedPath,
+                    $"{ImageFiles.SafeName(ShortName(name))}_{i + 1:00}_{ImageFiles.SafeName(results[i].Title)}.png"), ImageFormat.Png);
+        Post("EXPORT_DONE", new { message = $"{results.Count} resim kaydedildi: {dlg.SelectedPath}" });
     }
+
+    private static string ShortName(string name) => name.Split(" - ")[0];
+
+    private void ShowError(string text)
+        => MessageBox.Show(this, text, "Optik Stüdyo", MessageBoxButtons.OK, MessageBoxIcon.Error);
 }

@@ -17,9 +17,9 @@ public class HoughCircleForm : ToolForm
     private readonly SliderRow _thr = new("Eşik (% çevre)", 10, 100, 45, 100) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _max = new("En çok daire", 1, 60, 20, 90) { Width = 280, Dock = DockStyle.None };
     private readonly SliderRow _showR = new("Gösterilen r", 3, 250, 40, 90) { Width = 290, Dock = DockStyle.None };
-    private readonly CheckBox _grad = new() { Text = "Gradyan yönü ile oyla (hızlı)", AutoSize = true, Checked = true, Margin = new Padding(10, 8, 0, 0) };
+    private readonly StudioCheckBox _grad = new() { Text = "Gradyan yönü ile oyla (hızlı)", AutoSize = true, Checked = true, Margin = new Padding(10, 8, 0, 0) };
     private readonly Label _accCaption = Ui.Caption("Akümülatör dilimi");
-    private readonly ListBox _list = new() { Dock = DockStyle.Fill, Font = new Font("Consolas", 9f) };
+    private readonly StudioList _list = new() { Dock = DockStyle.Fill, Font = Theme.Mono(9f) };
 
     private RgbImage _img;
     private bool _loaded;
@@ -105,8 +105,8 @@ public class HoughCircleForm : ToolForm
         if (_acc == null) return;
         var circles = H.CirclePeaks(_acc, _accRMin, _thr.Value / 100.0, _max.Value, Math.Max(4, _accRMin / 2));
         ShowResult(_res, H.Overlay(_img, circles));
-        _list.Items.Clear();
-        _list.Items.Add($"{circles.Count} daire bulundu" + (_truth != null ? $" (resimde {_truth.Count} daire var)" : ""));
+        var lines = new List<string>();
+        lines.Add($"{circles.Count} daire bulundu" + (_truth != null ? $" (resimde {_truth.Count} daire var)" : ""));
         foreach (var c in circles)
         {
             string match = "";
@@ -115,8 +115,9 @@ public class HoughCircleForm : ToolForm
                 var near = _truth.OrderBy(t => (t.A - c.A) * (t.A - c.A) + (t.B - c.B) * (t.B - c.B)).First();
                 match = $"   gerçek: merkez ({near.A}, {near.B}), r = {near.R}";
             }
-            _list.Items.Add($"merkez ({c.A,3}, {c.B,3})  r = {c.R,3}  oy = {c.Votes,4}  çevre doluluğu = %{c.Score * 100:0}{match}");
+            lines.Add($"merkez ({c.A,3}, {c.B,3})  r = {c.R,3}  oy = {c.Votes,4}  çevre doluluğu = %{c.Score * 100:0}{match}");
         }
+        _list.SetItems(lines);
     }
 
     private void ShowSlice()

@@ -1,5 +1,6 @@
 using ImageProcessingApp.Core;
 using ImageProcessingApp.UI;
+using ImageProcessingApp.Weeks;
 using System.Drawing.Imaging;
 
 namespace ImageProcessingApp;
@@ -20,6 +21,7 @@ internal static class Program
         Application.SetHighDpiMode(HighDpiMode.SystemAware);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        ToolStripManager.Renderer = new ThemeMenuRenderer();
         Application.Run(new MainForm());
     }
 
@@ -34,7 +36,7 @@ internal static class Program
         else input = SampleImage.Create();
 
         var host = new DefaultsHost(input);
-        foreach (var week in MainForm.Weeks)
+        foreach (var week in WeekCatalog.Weeks)
         {
             string weekDir = Path.Combine(outDir, ImageFiles.SafeName(week.Title));
             Directory.CreateDirectory(weekDir);

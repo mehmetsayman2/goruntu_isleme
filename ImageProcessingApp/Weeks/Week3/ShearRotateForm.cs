@@ -20,8 +20,8 @@ public class ShearRotateForm : ToolForm
         var flow = Ui.Flow();
         flow.Controls.Add(new Label { Text = "Köşe kaydırma (piksel):", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
         flow.Controls.Add(_shift);
-        flow.Controls.Add(Ui.Button("↻ Saat yönünde", (_, _) => Step(+1), 140));
-        flow.Controls.Add(Ui.Button("↺ Saat yönü tersine", (_, _) => Step(-1), 140));
+        flow.Controls.Add(Ui.Button("Saat yönünde", (_, _) => Step(+1), 140));
+        flow.Controls.Add(Ui.Button("Saat yönü tersine", (_, _) => Step(-1), 140));
         flow.Controls.Add(Ui.Button("Sıfırla", (_, _) => OnSourceChanged(), 80));
         t.Put(flow, 0, 0);
         t.Put(_view, 0, 1);
@@ -39,7 +39,7 @@ public class ShearRotateForm : ToolForm
 
     private void Step(int dir)
     {
-        if (!int.TryParse(_shift.Text, out int px) || px <= 0) { MessageBox.Show(this, "Kaydırma pozitif tam sayı olmalı."); return; }
+        if (!int.TryParse(_shift.Text, out int px) || px <= 0) { StudioMessage.Show(this, "Kaydırma pozitif tam sayı olmalı."); return; }
         // a: köşenin yüksekliğe göre kayma oranı. Açı hesaplanmaz, sadece piksel kaydırma yapılır.
         double a = dir * (double)px / Source.Height;
         var steps = Week3Algorithms.RotateByShears(_current, a);

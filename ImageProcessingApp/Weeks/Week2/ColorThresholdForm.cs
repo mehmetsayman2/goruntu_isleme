@@ -21,10 +21,12 @@ public class ColorThresholdForm : ToolForm
     public ColorThresholdForm(RgbImage input) : base("Hafta 2 - Ödev 2: Eşikleme (Renkli)", input)
     {
         string[] names = { "Kırmızı", "Yeşil", "Mavi" };
-        var main = Ui.Table("100%", "auto,55%,45%");
-        var images = Ui.Table("50%,50%", "100%");
-        images.Put(_original, 0, 0);
-        images.Put(_result, 1, 0);
+        var main = Ui.Table("100%", "55%,45%");
+        var images = Ui.Table("50%,50%", "auto,100%");
+        images.Put(Ui.Caption("Orijinal Resim"), 0, 0);
+        images.Put(Ui.Caption("Eşiklenmiş Resim"), 1, 0);
+        images.Put(_original, 0, 1);
+        images.Put(_result, 1, 1);
         var hists = Ui.Table("33.3%,33.3%,33.4%", "auto,100%,auto,auto");
         for (int i = 0; i < 3; i++)
         {
@@ -37,9 +39,8 @@ public class ColorThresholdForm : ToolForm
             _lo[i].ValueChanged += (_, _) => UpdateResult();
             _hi[i].ValueChanged += (_, _) => UpdateResult();
         }
-        main.Put(Ui.Caption("Orijinal Resim                                        Eşiklenmiş Resim"), 0, 0);
-        main.Put(images, 0, 1);
-        main.Put(hists, 0, 2);
+        main.Put(images, 0, 0);
+        main.Put(hists, 0, 1);
         Body.Controls.Add(main);
 
         _original.PixelHover += ShowPixelInfo;

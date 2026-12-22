@@ -20,10 +20,10 @@ public class PolygonRegionForm : ToolForm
     private Point? _testPoint;
     private bool _testInside;
 
-    private readonly Label _state = new() { Dock = DockStyle.Fill, Height = 60, Font = new Font("Segoe UI", 9.5f) };
+    private readonly Label _state = new() { Dock = DockStyle.Fill, Height = 60, Font = Theme.Sans(9.5f) };
     private readonly SliderRow _brightness = new("Parlaklık", -255, 255, 0);
     private readonly SliderRow _contrast = new("Kontrast (formül)", -255, 255, 0);
-    private readonly CheckBox _useStretch = new() { Text = "Histogram ile kontrast (germe) uygula", AutoSize = true, Dock = DockStyle.Fill };
+    private readonly StudioCheckBox _useStretch = new() { Text = "Histogram ile kontrast (germe) uygula", AutoSize = true, Dock = DockStyle.Fill };
     private readonly HistogramView _hist = new() { Height = 150 };
     private readonly TextBox _x1, _x2;
     private readonly SliderRow _dr = new("Kırmızı (R)", -255, 255, 0);
@@ -123,7 +123,7 @@ public class PolygonRegionForm : ToolForm
         if (_closed) return;
         if (_points.Count < 3)
         {
-            MessageBox.Show(this, "Bölgeyi kapatmak için en az 3 nokta seçin.");
+            StudioMessage.Show(this, "Bölgeyi kapatmak için en az 3 nokta seçin.");
             return;
         }
         _closed = true;

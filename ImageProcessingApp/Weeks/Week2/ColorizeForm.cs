@@ -12,7 +12,7 @@ public class ColorizeForm : ToolForm
     private const int TargetSeeds = 10;
     private readonly PixelView _gray = new() { Cursor = Cursors.Hand };
     private readonly PixelView _result = new();
-    private readonly ListBox _list = new() { IntegralHeight = false };
+    private readonly StudioList _list = new();
     private readonly SliderRow _grayWeight = new("Gri benzerlik", 0, 100, 20);
     private readonly SliderRow _power = new("Uzaklık üssü", 1, 8, 3);
     private readonly Label _count = new() { Dock = DockStyle.Fill, Height = 40 };
@@ -76,12 +76,7 @@ public class ColorizeForm : ToolForm
 
     private void RefreshSeeds()
     {
-        _list.Items.Clear();
-        for (int i = 0; i < _seeds.Count; i++)
-        {
-            var s = _seeds[i];
-            _list.Items.Add($"{i + 1}: ({s.X}, {s.Y}) gri={_grayImg.R[s.Y, s.X]} → R{s.R} G{s.G} B{s.B}");
-        }
+        _list.SetItems(_seeds.Select((s, i) => $"{i + 1}: ({s.X}, {s.Y}) gri={_grayImg.R[s.Y, s.X]} → R{s.R} G{s.G} B{s.B}"));
         _count.Text = $"Nokta: {_seeds.Count} / {TargetSeeds}\nGri resme tıklayıp renk seçin.";
         _gray.Invalidate();
         Colorize();

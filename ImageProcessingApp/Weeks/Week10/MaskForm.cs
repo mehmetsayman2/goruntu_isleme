@@ -15,7 +15,7 @@ public class MaskForm : ToolForm
 {
     private readonly PixelView _paint = new() { Cursor = Cursors.Cross };
     private readonly PixelView _maskView = new(), _res = new();
-    private readonly ComboBox _mode = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
+    private readonly StudioComboBox _mode = new() { Width = 300 };
     private readonly SliderRow _brush = new("Fırça", 3, 80, 25, 50) { Width = 260, Dock = DockStyle.None };
     private readonly SliderRow _amount = new("Bulanıklık / büyütme", 1, 10, 4, 130) { Width = 330, Dock = DockStyle.None };
     private RgbImage _painted;

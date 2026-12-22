@@ -16,14 +16,15 @@ public class WatermarkForm : ToolForm
     private readonly SliderRow _size = new("Yazı boyutu", 8, 160, 48, 80) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _opacity = new("Saydamlık %", 0, 100, 35, 85) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _angle = new("Açı (°)", -90, 90, -30, 60) { Width = 280, Dock = DockStyle.None };
-    private readonly CheckBox _diagonal = new() { Text = "Köşegen açısı (otomatik)", AutoSize = true, Checked = true, Margin = new Padding(8, 8, 0, 0) };
-    private readonly CheckBox _tile = new() { Text = "Döşe (tekrarla)", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _diagonal = new() { Text = "Köşegen açısı (otomatik)", AutoSize = true, Checked = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioCheckBox _tile = new() { Text = "Döşe (tekrarla)", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
     private Color _color = Color.White;
-    private readonly Button _colorButton;
+    private readonly StudioButton _colorButton;
 
     public WatermarkForm(RgbImage input) : base("Hafta 9 - Ödev 8: Çapraz ve Saydam Yazı", input)
     {
         _colorButton = Ui.Button("Renk...", (_, _) => PickColor(), 80);
+        _colorButton.Swatch = _color;
         var row = Ui.Flow();
         row.Controls.Add(new Label { Text = "Yazı:", AutoSize = true, Margin = new Padding(6, 8, 2, 0) });
         row.Controls.Add(_text);
@@ -35,7 +36,7 @@ public class WatermarkForm : ToolForm
 
         _text.TextChanged += (_, _) => Recompute();
         foreach (var s in new[] { _size, _opacity, _angle }) s.ValueChanged += (_, _) => Recompute();
-        _angle.ValueChanged += (_, _) => { if (_angle.Focused) _diagonal.Checked = false; };
+        _angle.ValueChanged += (_, _) => { if (_angle.ContainsFocus) _diagonal.Checked = false; };
         _diagonal.CheckedChanged += (_, _) => Recompute();
         _tile.CheckedChanged += (_, _) => Recompute();
         _view.PixelHover += ShowPixelInfo;
@@ -46,7 +47,8 @@ public class WatermarkForm : ToolForm
         using var dlg = new ColorDialog { Color = _color };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         _color = dlg.Color;
-        _colorButton.BackColor = _color;
+        _colorButton.Swatch = _color;
+        _colorButton.Invalidate();
         Recompute();
     }
 

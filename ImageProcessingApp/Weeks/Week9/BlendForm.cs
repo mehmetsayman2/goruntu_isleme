@@ -12,13 +12,13 @@ namespace ImageProcessingApp.Weeks.Week9;
 public class BlendForm : ToolForm
 {
     private readonly PixelView _v1 = new(), _v2 = new(), _res = new();
-    private readonly RadioButton _manual = new() { Text = "a) Elle ölçek", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly RadioButton _auto = new() { Text = "b) Otomatik ölçek", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly RadioButton _norm = new() { Text = "c) Ham toplam + normalizasyon", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly RadioButton _clamp = new() { Text = "Ham toplam (255'te kırp)", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _manual = new() { Text = "a) Elle ölçek", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _auto = new() { Text = "b) Otomatik ölçek", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _norm = new() { Text = "c) Ham toplam + normalizasyon", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _clamp = new() { Text = "Ham toplam (255'te kırp)", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
     private readonly SliderRow _k1 = new("1. resim ölçeği x100", 0, 300, 180, 140) { Width = 420, Dock = DockStyle.None };
     private readonly SliderRow _k2 = new("2. resim ölçeği x100", 0, 300, 60, 140) { Width = 420, Dock = DockStyle.None };
-    private readonly Label _stats = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+    private readonly Label _stats = new() { AutoSize = true, Margin = new Padding(8, 8, 0, 0), Font = Theme.Sans(9.5f, FontStyle.Bold) };
     private RgbImage _img1, _img2;
 
     public BlendForm(RgbImage input) : base("Hafta 9 - Ödev 3: İki Resmi Ölçekli Toplama", input)

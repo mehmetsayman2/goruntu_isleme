@@ -12,11 +12,11 @@ namespace ImageProcessingApp.UI;
 public class RegionFilterForm : ToolForm
 {
     private readonly PixelView _view = new() { Cursor = Cursors.Cross };
-    private readonly RadioButton _polyMode = new() { Text = "Çoklu nokta (poligon)", AutoSize = true, Checked = true };
-    private readonly RadioButton _rectMode = new() { Text = "Dikdörtgen", AutoSize = true };
-    private readonly List<RadioButton> _inside = new(), _outside = new();
+    private readonly StudioRadioButton _polyMode = new() { Text = "Çoklu nokta (poligon)", AutoSize = true, Checked = true };
+    private readonly StudioRadioButton _rectMode = new() { Text = "Dikdörtgen", AutoSize = true };
+    private readonly List<StudioRadioButton> _inside = new(), _outside = new();
     private readonly NumericUpDown _size = new() { Minimum = 3, Maximum = 31, Increment = 2, Value = 9, Width = 60 };
-    private readonly CheckBox _showOriginal = new() { Text = "Orijinali göster", AutoSize = true };
+    private readonly StudioCheckBox _showOriginal = new() { Text = "Orijinali göster", AutoSize = true };
     private readonly Label _state = new() { AutoSize = true, MaximumSize = new Size(300, 0) };
     private readonly List<PointF> _points = new();
     private bool _closed;
@@ -59,11 +59,11 @@ public class RegionFilterForm : ToolForm
         _showOriginal.CheckedChanged += (_, _) => Apply();
     }
 
-    private static Label Header(string text) => new() { Text = text, AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Margin = new Padding(0, 10, 0, 2) };
+    private static Label Header(string text) => new() { Text = text, AutoSize = true, Font = Theme.Sans(9.5f, FontStyle.Bold), Margin = new Padding(0, 10, 0, 2) };
 
-    private RadioButton Radio(List<RadioButton> group, FilterKind k, bool check)
+    private StudioRadioButton Radio(List<StudioRadioButton> group, FilterKind k, bool check)
     {
-        var rb = new RadioButton { Text = Filters.Name(k), Tag = k, AutoSize = true, Checked = check, Margin = new Padding(8, 0, 0, 0) };
+        var rb = new StudioRadioButton { Text = Filters.Name(k), Tag = k, AutoSize = true, Checked = check, Margin = new Padding(8, 0, 0, 0) };
         // Aynı FlowLayoutPanel içinde iki grup olduğu için gruplamayı el ile yapıyoruz
         rb.CheckedChanged += (_, _) =>
         {
@@ -77,14 +77,14 @@ public class RegionFilterForm : ToolForm
         return rb;
     }
 
-    private static FilterKind Selected(List<RadioButton> g) => (FilterKind)(g.FirstOrDefault(r => r.Checked)?.Tag ?? FilterKind.None);
+    private static FilterKind Selected(List<StudioRadioButton> g) => (FilterKind)(g.FirstOrDefault(r => r.Checked)?.Tag ?? FilterKind.None);
 
     private void Swap()
     {
         var i = Selected(_inside); var o = Selected(_outside);
         var ri = _inside.FirstOrDefault(r => (FilterKind)r.Tag == o);
         var ro = _outside.FirstOrDefault(r => (FilterKind)r.Tag == i);
-        if (ri == null || ro == null) { MessageBox.Show(this, "Bu seçimler yer değiştirilemiyor."); return; }
+        if (ri == null || ro == null) { StudioMessage.Show(this, "Bu seçimler yer değiştirilemiyor."); return; }
         ri.Checked = true;
         ro.Checked = true;
     }

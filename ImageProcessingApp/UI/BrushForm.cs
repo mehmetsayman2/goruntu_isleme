@@ -10,13 +10,13 @@ namespace ImageProcessingApp.UI;
 public class BrushForm : ToolForm
 {
     private readonly PixelView _view = new() { Cursor = Cursors.Cross };
-    private readonly ComboBox _size = Combo(new[] { 10, 20, 30, 50, 66, 80, 100, 150, 200 }, 50);
-    private readonly RadioButton _circle = new() { Text = "● Daire", AutoSize = true, Checked = true };
-    private readonly RadioButton _square = new() { Text = "■ Kare", AutoSize = true };
-    private readonly ComboBox _edge = Combo(new[] { 0, 25, 50, 75, 100 }, 100);
-    private readonly ComboBox _intensity = Combo(new[] { 10, 25, 50, 75, 100 }, 50);
-    private readonly ComboBox _algorithm = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 230 };
-    private readonly Label _matrix = new() { AutoSize = true, ForeColor = Color.DimGray };
+    private readonly StudioComboBox _size = Combo(new[] { 10, 20, 30, 50, 66, 80, 100, 150, 200 }, 50);
+    private readonly StudioRadioButton _circle = new() { Text = "Daire", AutoSize = true, Checked = true };
+    private readonly StudioRadioButton _square = new() { Text = "Kare", AutoSize = true };
+    private readonly StudioComboBox _edge = Combo(new[] { 0, 25, 50, 75, 100 }, 100);
+    private readonly StudioComboBox _intensity = Combo(new[] { 10, 25, 50, 75, 100 }, 50);
+    private readonly StudioComboBox _algorithm = new() { Width = 230 };
+    private readonly Label _matrix = new() { AutoSize = true };
     private RgbImage _work;
     private Point? _mouse;
     private bool _painting;
@@ -64,9 +64,9 @@ public class BrushForm : ToolForm
         public override string ToString() => Filters.Name(Kind);
     }
 
-    private static ComboBox Combo(int[] values, int selected)
+    private static StudioComboBox Combo(int[] values, int selected)
     {
-        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 60 };
+        var c = new StudioComboBox { Width = 60 };
         foreach (int v in values) c.Items.Add(v);
         c.SelectedItem = selected;
         return c;

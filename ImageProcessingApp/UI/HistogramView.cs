@@ -23,7 +23,7 @@ public class HistogramView : Control
     {
         DoubleBuffered = true;
         SetStyle(ControlStyles.ResizeRedraw, true);
-        BackColor = Color.Black;
+        BackColor = Color.FromArgb(13, 17, 15);   // iki temada da koyu: çubuk renkleri koyu zemine göre seçili
         MinimumSize = new Size(100, 60);
     }
 
@@ -56,7 +56,9 @@ public class HistogramView : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        HistogramPainter.Paint(e.Graphics, new Rectangle(0, 0, Width, Height), _hist, BarColor, Markers, TransferLine);
+        HistogramPainter.Paint(e.Graphics, new Rectangle(0, 0, Width, Height), _hist, BarColor, Markers, TransferLine, background: BackColor);
+        using var border = new Pen(Theme.Colors.Border);
+        e.Graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
@@ -71,10 +73,10 @@ public static class HistogramPainter
 {
     public static void Paint(Graphics g, Rectangle area, int[] hist, Color barColor,
                              IEnumerable<(int Value, Color Color)> markers = null, (int X1, int X2)? transfer = null,
-                             string title = null)
+                             string title = null, Color? background = null)
     {
         const int axis = 14;
-        g.FillRectangle(Brushes.Black, area);
+        using (var back = new SolidBrush(background ?? Color.Black)) g.FillRectangle(back, area);
         int plotH = area.Height - axis - (title != null ? 16 : 0);
         int top = area.Bottom - axis - plotH;
         float colW = area.Width / 256f;
@@ -97,7 +99,8 @@ public static class HistogramPainter
                 g.DrawLine(grid, x, top, x, top + plotH);
             }
         for (int v = 0; v < 256; v += 50)
-            g.DrawString(v.ToString(), font, Brushes.White, area.X + v * colW, area.Bottom - axis);
+            g.DrawString(v.ToString(), font, Brushes.White,
+                Math.Min(area.X + v * colW, area.Right - g.MeasureString(v.ToString(), font).Width), area.Bottom - axis);
 
         if (markers != null)
             foreach (var (value, color) in markers)

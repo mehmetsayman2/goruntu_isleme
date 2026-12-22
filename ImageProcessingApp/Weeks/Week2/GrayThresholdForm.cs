@@ -14,7 +14,7 @@ public class GrayThresholdForm : ToolForm
     private readonly HistogramView _hist = new();
     private readonly SliderRow _lo = new("Alt sınır", 0, 255, 50);
     private readonly SliderRow _hi = new("Üst sınır", 0, 255, 200);
-    private readonly ListBox _counts = new() { Font = new Font("Consolas", 8.5f), IntegralHeight = false };
+    private readonly StudioList _counts = new() { Font = Theme.Mono(8.5f) };
     private RgbImage _gray;
 
     public GrayThresholdForm(RgbImage input) : base("Hafta 2 - Ödev 2: Eşikleme (Gri)", input)
@@ -44,12 +44,11 @@ public class GrayThresholdForm : ToolForm
         var h = Ops.Histogram(_gray.R);
         _hist.SetHistogram(h);
 
-        _counts.BeginUpdate();
-        _counts.Items.Clear();
+        var lines = new List<string>();
         long total = 0;
-        for (int v = 0; v < 256; v++) { _counts.Items.Add($"Renk: {v,3} = {h[v]}"); total += h[v]; }
-        _counts.Items.Add($"Hatalı Piksel = {_gray.Width * _gray.Height - total}");
-        _counts.EndUpdate();
+        for (int v = 0; v < 256; v++) { lines.Add($"Renk: {v,3} = {h[v]}"); total += h[v]; }
+        lines.Add($"Hatalı Piksel = {_gray.Width * _gray.Height - total}");
+        _counts.SetItems(lines);
 
         UpdateResult();
     }

@@ -14,7 +14,6 @@ public class CanvasView : Control
     {
         DoubleBuffered = true;
         SetStyle(ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
-        BackColor = Color.FromArgb(200, 200, 200);
     }
 
     public Bitmap Image
@@ -22,6 +21,8 @@ public class CanvasView : Control
         get => _image;
         set { var old = _image; _image = value; if (old != null && old != value) old.Dispose(); Invalidate(); }
     }
+
+    protected override void OnPaintBackground(PaintEventArgs e) => e.Graphics.Clear(Theme.Colors.Stage);
 
     protected override void OnPaint(PaintEventArgs e)
     {

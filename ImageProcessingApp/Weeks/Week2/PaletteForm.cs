@@ -9,12 +9,12 @@ namespace ImageProcessingApp.Weeks.Week2;
 /// açıktan koyuya tonlarını (L) gösterir. H, S ve L birlikte 16 milyon rengin hepsine ulaşır.
 /// "Bu rengi kaydet" seçilen rengi soldaki kutulara ekler.
 /// </summary>
-public class PaletteForm : Form
+public class PaletteForm : StudioForm
 {
     private const int FieldW = 360, FieldH = 300, StripW = 28;
-    private readonly PictureBox _field = new() { Width = FieldW, Height = FieldH, Cursor = Cursors.Cross, Margin = new Padding(8) };
-    private readonly PictureBox _strip = new() { Width = StripW, Height = FieldH, Cursor = Cursors.Hand, Margin = new Padding(8) };
-    private readonly Panel _preview = new() { Width = 90, Height = 60, BorderStyle = BorderStyle.FixedSingle };
+    private readonly PictureBox _field = new() { Width = FieldW, Height = FieldH, Cursor = Cursors.Cross, SizeMode = PictureBoxSizeMode.StretchImage, Margin = new Padding(8) };
+    private readonly PictureBox _strip = new() { Width = StripW, Height = FieldH, Cursor = Cursors.Hand, SizeMode = PictureBoxSizeMode.StretchImage, Margin = new Padding(8) };
+    private readonly Panel _preview = new() { Width = 90, Height = 52 };
     private readonly TextBox _r, _g, _b, _h, _s, _l;
     private readonly Panel[] _slots = new Panel[48];
     private double _hue = 120, _sat = 0.6, _light = 0.5;
@@ -23,16 +23,14 @@ public class PaletteForm : Form
     public PaletteForm()
     {
         Text = "Hafta 2 - Ödev 10: Kişiye Özel Renk Paleti";
-        Width = 900;
+        Width = 1010;
         Height = 520;
-        StartPosition = FormStartPosition.CenterScreen;
-        Font = new Font("Segoe UI", 9f);
 
         // Sol: özel renk kutuları (6 x 8)
         var custom = new TableLayoutPanel { ColumnCount = 6, RowCount = 8, Width = 6 * 30, Height = 8 * 30, Margin = new Padding(8) };
         for (int i = 0; i < _slots.Length; i++)
         {
-            var p = new Panel { Width = 24, Height = 24, Margin = new Padding(3), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand };
+            var p = new Panel { Width = 24, Height = 24, Margin = new Padding(3), BackColor = Theme.Colors.Elevated, Cursor = Cursors.Hand };
             p.Click += (_, _) => { if (p.Tag is Color c) SelectColor(c); };
             _slots[i] = p;
             custom.Controls.Add(p, i % 6, i / 6);
@@ -48,7 +46,7 @@ public class PaletteForm : Form
         _field.MouseMove += FieldMouse;
         _field.Paint += (_, e) =>
         {
-            int x = (int)(_hue / 360 * FieldW), y = (int)((1 - _sat) * (FieldH - 1));
+            int x = (int)(_hue / 360 * _field.Width), y = (int)((1 - _sat) * (_field.Height - 1));
             e.Graphics.DrawLine(Pens.Black, x - 8, y, x - 3, y); e.Graphics.DrawLine(Pens.Black, x + 3, y, x + 8, y);
             e.Graphics.DrawLine(Pens.Black, x, y - 8, x, y - 3); e.Graphics.DrawLine(Pens.Black, x, y + 3, x, y + 8);
         };
@@ -56,8 +54,8 @@ public class PaletteForm : Form
         _strip.MouseMove += StripMouse;
         _strip.Paint += (_, e) =>
         {
-            int y = (int)((1 - _light) * (FieldH - 1));
-            e.Graphics.FillPolygon(Brushes.Black, new[] { new Point(StripW - 1, y), new Point(StripW - 8, y - 5), new Point(StripW - 8, y + 5) });
+            int w = _strip.Width, y = (int)((1 - _light) * (_strip.Height - 1));
+            e.Graphics.FillPolygon(Brushes.Black, new[] { new Point(w - 1, y), new Point(w - 8, y - 5), new Point(w - 8, y + 5) });
             e.Graphics.FillPolygon(Brushes.White, new[] { new Point(0, y), new Point(7, y - 5), new Point(7, y + 5) });
         };
 
@@ -86,8 +84,8 @@ public class PaletteForm : Form
     private void FieldMouse(object sender, MouseEventArgs e)
     {
         if (e.Button != MouseButtons.Left) return;
-        _hue = Math.Clamp(e.X, 0, FieldW - 1) * 360.0 / FieldW;
-        _sat = 1 - Math.Clamp(e.Y, 0, FieldH - 1) / (double)(FieldH - 1);
+        _hue = Math.Clamp(e.X, 0, _field.Width - 1) * 360.0 / _field.Width;
+        _sat = 1 - Math.Clamp(e.Y, 0, _field.Height - 1) / (double)(_field.Height - 1);
         if (_light <= 0.02 || _light >= 0.98) _light = 0.5;   // tamamen siyah/beyazda ton görünmez
         UpdateColor();
     }
@@ -95,7 +93,7 @@ public class PaletteForm : Form
     private void StripMouse(object sender, MouseEventArgs e)
     {
         if (e.Button != MouseButtons.Left) return;
-        _light = 1 - Math.Clamp(e.Y, 0, FieldH - 1) / (double)(FieldH - 1);
+        _light = 1 - Math.Clamp(e.Y, 0, _strip.Height - 1) / (double)(_strip.Height - 1);
         UpdateColor();
     }
 

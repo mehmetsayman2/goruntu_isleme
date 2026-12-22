@@ -13,14 +13,14 @@ namespace ImageProcessingApp.Weeks.Week10;
 public class LogicForm : ToolForm
 {
     private readonly PixelView _v1 = new(), _v2 = new(), _res = new();
-    private readonly ComboBox _op = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
-    private readonly ComboBox _with = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
-    private readonly CheckBox _bw = new() { Text = "Siyah-beyaza çevir", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
-    private readonly CheckBox _invert = new() { Text = "Önce tersini al (NOT)", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
+    private readonly StudioComboBox _op = new() { Width = 110 };
+    private readonly StudioComboBox _with = new() { Width = 170 };
+    private readonly StudioCheckBox _bw = new() { Text = "Siyah-beyaza çevir", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
+    private readonly StudioCheckBox _invert = new() { Text = "Önce tersini al (NOT)", AutoSize = true, Margin = new Padding(10, 8, 0, 0) };
     private readonly SliderRow _thr = new("Eşik", 0, 255, 150, 50) { Width = 250, Dock = DockStyle.None };
     private readonly SliderRow _const = new("Sabit sayı", 0, 255, 15, 80) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _scale = new("Ölçek", 1, 255, 10, 60) { Width = 280, Dock = DockStyle.None };
-    private readonly Label _example = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0), Font = new Font("Consolas", 9.5f) };
+    private readonly Label _example = new() { AutoSize = true, Margin = new Padding(10, 8, 0, 0), Font = Theme.Mono(9.5f) };
     private RgbImage _img1, _img2;
     private bool _loaded;
 

@@ -13,9 +13,9 @@ public class NightCameraForm : CameraToolForm
 {
     private readonly PixelView _orig = new();
     private readonly PixelView _result = new();
-    private readonly RadioButton _add = new() { Text = "a) Sabit ekle", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly RadioButton _norm = new() { Text = "b) Normalize (en küçük → alt sınır, en büyük → 255)", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
-    private readonly CheckBox _clip = new() { Text = "Uç değerlerin %1'ini yok say", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
+    private readonly StudioRadioButton _add = new() { Text = "a) Sabit ekle", AutoSize = true, Checked = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioRadioButton _norm = new() { Text = "b) Normalize (en küçük → alt sınır, en büyük → 255)", AutoSize = true, Margin = new Padding(6, 8, 0, 0) };
+    private readonly StudioCheckBox _clip = new() { Text = "Uç değerlerin %1'ini yok say", AutoSize = true, Margin = new Padding(12, 8, 0, 0) };
     private readonly SliderRow _constant = new("Eklenen sabit", 0, 200, 90, 100) { Width = 380, Dock = DockStyle.None };
     private readonly SliderRow _low = new("Alt sınır", 0, 250, 100, 100) { Width = 380, Dock = DockStyle.None };
 

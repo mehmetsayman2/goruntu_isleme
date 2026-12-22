@@ -18,8 +18,8 @@ public class TextReadForm : ToolForm
     private readonly PixelView _mid = new();
     private readonly PixelView _result = new();
     private readonly Label _midCaption = Ui.Caption("Ara sonuç");
-    private readonly ComboBox _method = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 330 };
-    private readonly CheckBox _estimate = new() { Text = "Zemini yazılı resimden tahmin et", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
+    private readonly StudioComboBox _method = new() { Width = 330 };
+    private readonly StudioCheckBox _estimate = new() { Text = "Zemini yazılı resimden tahmin et", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
     private readonly SliderRow _thr = new("Eşik", 0, 255, 170, 70) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _gamma = new("Gama x100", 20, 300, 100, 70) { Width = 300, Dock = DockStyle.None };
     private readonly SliderRow _window = new("Pencere", 3, 60, 15, 70) { Width = 300, Dock = DockStyle.None };

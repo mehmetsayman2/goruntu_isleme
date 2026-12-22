@@ -11,14 +11,14 @@ namespace ImageProcessingApp.Weeks.Week11;
 public class HoughLineForm : ToolForm
 {
     private readonly PixelView _edgeView = new(), _accView = new() { Cursor = Cursors.Cross }, _res = new();
-    private readonly ComboBox _space = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
-    private readonly ComboBox _edges = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
-    private readonly ComboBox _step = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 70 };
+    private readonly StudioComboBox _space = new() { Width = 200 };
+    private readonly StudioComboBox _edges = new() { Width = 200 };
+    private readonly StudioComboBox _step = new() { Width = 70 };
     private readonly SliderRow _thr = new("Eşik (% en çok oy)", 5, 100, 30, 120) { Width = 330, Dock = DockStyle.None };
     private readonly SliderRow _max = new("En çok doğru", 1, 40, 10, 90) { Width = 280, Dock = DockStyle.None };
-    private readonly CheckBox _seg = new() { Text = "Kenar parçasını göster", AutoSize = true, Checked = true, Margin = new Padding(10, 8, 0, 0) };
+    private readonly StudioCheckBox _seg = new() { Text = "Kenar parçasını göster", AutoSize = true, Checked = true, Margin = new Padding(10, 8, 0, 0) };
     private readonly Label _accCaption = Ui.Caption("Akümülatör");
-    private readonly ListBox _list = new() { Dock = DockStyle.Fill, Font = new Font("Consolas", 9f) };
+    private readonly StudioList _list = new() { Dock = DockStyle.Fill, Font = Theme.Mono(9f) };
 
     private RgbImage _img;
     private bool _loaded;
@@ -117,7 +117,7 @@ public class HoughLineForm : ToolForm
         int max = H.Max(_acc);
         var res = _img.Clone();
         var accImg = H.AccumulatorImage(_acc);
-        _list.Items.Clear();
+        var rows = new List<string>();
         if (Polar)
         {
             int thr = Math.Max(2, max * _thr.Value / 100);
@@ -125,7 +125,7 @@ public class HoughLineForm : ToolForm
             res = H.Overlay(_img, _edgeMap, lines, _seg.Checked);
             accImg = H.MarkPeaks(accImg, lines, _diag, _thetaStep);
             _accCaption.Text = $"Akümülatör A[ρ, θ]: {_acc.GetLength(1)} θ × {_acc.GetLength(0)} ρ (yatay θ 0→180°, dikey ρ −{_diag}→{_diag})";
-            for (int i = 0; i < lines.Count; i++) _list.Items.Add($"{i + 1,2}. {H.Describe(lines[i])}");
+            for (int i = 0; i < lines.Count; i++) rows.Add($"{i + 1,2}. {H.Describe(lines[i])}");
             if (_picked is { } p) H.DrawLine(res, new HoughLine(p.A, p.B, 0), 0, 220, 255, 2);
         }
         else
@@ -133,10 +133,11 @@ public class HoughLineForm : ToolForm
             var (m, c, v) = H.SlopeInterceptPeak(_acc, MMax, _cMin, _cMax);
             DrawMc(res, m, c, 255, 220, 0);
             _accCaption.Text = $"Notlardaki parametre uzayı: yatay m (−{MMax}→{MMax}), dikey c ({_cMax:0}→{_cMin:0})";
-            _list.Items.Add($"En çok oy: m = {m:0.###}, c = {c:0.#}  →  y = {m:0.###}·x + {c:0.#}   ({v} oy, {H.Points(_edgeMap).Count} nokta)");
-            _list.Items.Add("Kartezyen uzayda dik doğrular (m → ∞) gösterilemez; bu yüzden polar (ρ, θ) gösterimi kullanılır.");
+            rows.Add($"En çok oy: m = {m:0.###}, c = {c:0.#}  →  y = {m:0.###}·x + {c:0.#}   ({v} oy, {H.Points(_edgeMap).Count} nokta)");
+            rows.Add("Kartezyen uzayda dik doğrular (m → ∞) gösterilemez; bu yüzden polar (ρ, θ) gösterimi kullanılır.");
             if (_picked is { } p) DrawMc(res, p.A, p.B, 0, 220, 255);
         }
+        _list.SetItems(rows);
         // θ ekseni kısa olduğu için akümülatör yatayda genişletilir
         _accDispW = Math.Max(accImg.Width, 360);
         _accDispH = Math.Min(accImg.Height, 900);
