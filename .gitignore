@@ -1,3 +1,5 @@
+# bin yok sayılır, tek istisna depoya elle eklenen hazır program:
+# ImageProcessingApp/bin/Debug/net8.0-windows10.0.19041.0/GoruntuIsleme.exe
 bin/
 obj/
 .vs/

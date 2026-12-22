@@ -54,11 +54,24 @@
 
 ## Kurulum
 
+### Hazır programı açmak
+
+Derlemeye gerek yok, program depoda hazır durur ve .NET kurulumu istemez:
+
+[`ImageProcessingApp/bin/Debug/net8.0-windows10.0.19041.0/GoruntuIsleme.exe`](ImageProcessingApp/bin/Debug/net8.0-windows10.0.19041.0/GoruntuIsleme.exe)
+
+1. Bu sayfada **Code → Download ZIP** ile projeyi indirin ve ZIP'i bir klasöre çıkarın.
+2. Yukarıdaki yoldaki `GoruntuIsleme.exe` dosyasına çift tıklayın.
+3. Windows "Bilgisayarınızı korudu" uyarısı verirse **Ek bilgi → Yine de çalıştır** seçin. Program imzalı olmadığı için internetten indirildiğinde bu uyarı çıkabilir.
+
+Windows 10 (1809 veya sonrası) ya da Windows 11, 64 bit gerekir. Arayüz WebView2 bileşenini kullanır. Windows 11'de hazır gelir, bilgisayarda yoksa program açılışta ücretsiz indirme adresini gösterir.
+
+### Kaynak koddan derlemek
+
 **Gerekenler**
 
-- Windows 10 (1809 veya sonrası) ya da Windows 11, 64 bit
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (Visual Studio 2022'de ".NET masaüstü geliştirme" iş yükü ile birlikte gelir)
-- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11'de hazır gelir. Bilgisayarda yoksa program açılışta indirme adresini gösterir.
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (Windows 11'de hazır gelir)
 
 Arayüzün derlenmiş hali depoda olduğu için Node.js gerekmez.
 
@@ -72,7 +85,7 @@ cd goruntu_isleme
 dotnet run --project ImageProcessingApp
 ```
 
-**.NET kurulu olmayan bilgisayarlar için tek dosyalık exe üretmek:**
+**Tek dosyalık exe'yi yeniden üretmek:**
 
 ```powershell
 dotnet publish ImageProcessingApp -c Release -r win-x64 --self-contained true `
@@ -325,6 +338,7 @@ goruntu_isleme/
 │  ├─ Weeks/                    Haftaların ödev listeleri, algoritmaları ve pencereleri
 │  ├─ Studio/                   Arayüz ile algoritmalar arasındaki köprü
 │  ├─ UI/                       Araç pencerelerinin ortak parçaları (tema, düğme, sürgü, kamera)
+│  ├─ bin/Debug/…/              Hazır program: GoruntuIsleme.exe
 │  ├─ MainForm.cs               Ana pencere
 │  └─ Program.cs                Giriş noktası ve toplu çalıştırma
 ├─ ui/                          Arayüzün React kaynağı
