@@ -189,18 +189,7 @@ export default function App() {
 
       <header className={`studio-header${windowState.active ? '' : ' is-inactive'}`}>
         <div className="brand-lockup">
-          <svg
-            className="brand-mark"
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" strokeWidth="1.9" />
-            <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.9" />
-            <line x1="12" y1="2.5" x2="12" y2="7.5" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
+          <img className="brand-mark" src="/logo.svg" width="30" height="30" alt="" draggable={false} />
           <span className="brand-wordmark">Optik Stüdyo</span>
         </div>
 

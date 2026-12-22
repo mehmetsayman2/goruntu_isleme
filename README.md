@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="72" alt="Optik Stüdyo logosu">
+  <img src="ui/public/logo.svg" width="128" alt="Optik Stüdyo logosu">
 </p>
 
 <h1 align="center">Optik Stüdyo</h1>

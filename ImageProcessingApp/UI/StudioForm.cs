@@ -13,7 +13,8 @@ public class FramelessForm : Form
     private const int WM_NCCALCSIZE = 0x83, WM_NCHITTEST = 0x84;
     private const int HTCLIENT = 1, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14;
 
-    private static readonly Icon AppIcon = new(typeof(FramelessForm).Assembly.GetManifestResourceStream("app.ico"));
+    /// <summary>Program simgesi. Dosyada her ekran ölçeği için ayrı çizilmiş boyutlar vardır.</summary>
+    protected static readonly Icon AppIcon = new(typeof(FramelessForm).Assembly.GetManifestResourceStream("app.ico"));
 
     public FramelessForm() => Icon = AppIcon;
 
@@ -151,6 +152,7 @@ public class StudioForm : FramelessForm
         private readonly StudioForm _form;
         private readonly CaptionButton _min, _max, _close;
         private readonly List<StudioButton> _actions = new();
+        private Icon _logo;
 
         public TitleBar(StudioForm form)
         {
@@ -202,17 +204,8 @@ public class StudioForm : FramelessForm
             using (var line = new Pen(c.Border)) g.DrawLine(line, 0, Height - 1, Width, Height - 1);
 
             int S(int v) => LogicalToDeviceUnits(v);
-            float k = S(20) / 24f;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TranslateTransform(S(16), (Height - S(20)) / 2f);
-            using (var pen = new Pen(c.Accent, 1.9f * k))
-            using (var box = Theme.RoundRect(new RectangleF(2.5f * k, 2.5f * k, 19 * k, 19 * k), 4.5f * k))
-            {
-                g.DrawPath(pen, box);
-                g.DrawEllipse(pen, 7.5f * k, 7.5f * k, 9 * k, 9 * k);
-                g.DrawLine(pen, 12 * k, 2.5f * k, 12 * k, 7.5f * k);
-            }
-            g.ResetTransform();
+            _logo ??= new Icon(AppIcon, S(24), S(24));
+            g.DrawIcon(_logo, new Rectangle(S(14), (Height - S(24)) / 2, S(24), S(24)));
 
             // "Hafta 2 - Ödev 1: Parlaklık" → kalın "Parlaklık", yanında soluk "Hafta 2 · Ödev 1"
             string text = _form.Text, sub = "";

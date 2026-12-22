@@ -262,7 +262,6 @@ input:focus-visible,
 }
 
 .brand-mark {
-  color: var(--accent);
   flex-shrink: 0;
 }
 
