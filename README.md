@@ -1,36 +1,123 @@
-# Görüntü İşleme Ödevleri (C# WinForms)
+<p align="center">
+  <img src="docs/logo.svg" width="72" alt="Optik Stüdyo logosu">
+</p>
 
-Tüm haftaların ödevleri tek bir WinForms projesinde toplanır.
+<h1 align="center">Optik Stüdyo</h1>
 
-## Çalıştırma
-- Hazır program: `ImageProcessingApp/bin/Debug/net8.0-windows10.0.19041.0/GoruntuIsleme.exe` (tek dosya, .NET kurulumu gerektirmez, Windows 10 (1809) / 11, 64 bit).
-- Visual Studio 2022 ile: `ImageProcessingApp.sln` dosyasını açıp F5. (.NET 8 SDK gerekir.)
+<p align="center">
+  Görüntü İşleme dersinin 11 haftalık ödevlerini tek programda toplayan Windows masaüstü uygulaması.<br>
+  Algoritmalar C# ile elle yazıldı, arayüz React ile hazırlandı.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-8.0-512BD4" alt=".NET 8">
+  <img src="https://img.shields.io/badge/C%23-WinForms-3d5740" alt="C# WinForms">
+  <img src="https://img.shields.io/badge/React-19-149ECA" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 ve 11">
+</p>
+
+![Ana ekran, koyu tema](docs/ana-ekran-koyu.jpg)
+
+## İçindekiler
+
+- [Özellikler](#özellikler)
+- [Ekran görüntüleri](#ekran-görüntüleri)
+- [Kurulum](#kurulum)
+- [Kullanım](#kullanım)
+- [Haftalar ve ödevler](#haftalar-ve-ödevler)
+- [Nasıl çalışır?](#nasıl-çalışır)
+- [Proje yapısı](#proje-yapısı)
+- [Geliştirme](#geliştirme)
+
+## Özellikler
+
+- **11 hafta, 101 çalışma.** 49'u seçildiği anda çalışır ve sonuçlarını ana ekranda gösterir. 52'si fare, sürgü veya kamera ile kullanılan kendi penceresinde açılır.
+- **Elle yazılmış algoritmalar.** OpenCV gibi bir görüntü işleme kütüphanesi kullanılmaz. Filtreler, dönüşümler, kenar bulma, morfoloji, FFT ve Hough doğrudan piksel matrisleri üzerinde döngülerle çalışır.
+- **Önce / sonra karşılaştırma.** Ortadaki çizgi sürüklenerek iki resim üst üste karşılaştırılır. İstenirse yan yana gösterilir.
+- **Anlık parametreler.** Eşik, yarıçap veya oran gibi değerler sürgüyle değiştirilir, sonuç hemen yenilenir.
+- **Canlı histogram ve piksel okuma.** Seçili sonucun histogramı, gri ortalaması ve standart sapması ile imlecin altındaki pikselin RGB değeri görünür.
+- **Kamera ile çalışan ödevler.** Görüntü web kamerasından, bir klasördeki karelerden veya programın ürettiği yapay sahneden alınır.
+- **Açık ve koyu tema.** Seçim bütün pencerelere uygulanır ve bir sonraki açılışta hatırlanır.
+- **Tek dosya olarak dağıtım.** Arayüz exe'nin içine gömülüdür, yanında başka dosya gerekmez.
+
+## Ekran görüntüleri
+
+| | |
+|:---:|:---:|
+| ![Açık tema](docs/ana-ekran-acik.jpg) | ![Para sayma](docs/pencere-para-sayma.jpg) |
+| Açık tema: Laplace ile kenar bulma | Para sayma ve yazı / tura (Hafta 8) |
+| ![Hough dönüşümü](docs/pencere-hough.jpg) | ![Optik form okuma](docs/pencere-optik-form.jpg) |
+| Hough ile kesik ve gürültülü doğruları bulma (Hafta 11) | AND / NOT ile optik form okuma (Hafta 10) |
+| ![Kontrast](docs/pencere-kontrast.jpg) | ![Fourier](docs/pencere-fourier.jpg) |
+| Kanal kanal histogram germe (Hafta 2) | Fourier spektrumu ve frekans filtresi (Hafta 9) |
+
+## Kurulum
+
+**Gerekenler**
+
+- Windows 10 (1809 veya sonrası) ya da Windows 11, 64 bit
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (Visual Studio 2022'de ".NET masaüstü geliştirme" iş yükü ile birlikte gelir)
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11'de hazır gelir. Bilgisayarda yoksa program açılışta indirme adresini gösterir.
+
+Arayüzün derlenmiş hali depoda olduğu için Node.js gerekmez.
+
+**Visual Studio ile:** `ImageProcessingApp.sln` dosyasını açıp <kbd>F5</kbd> tuşuna basın.
+
+**Komut satırı ile:**
+
+```powershell
+git clone https://github.com/mehmetsayman2/goruntu_isleme.git
+cd goruntu_isleme
+dotnet run --project ImageProcessingApp
+```
+
+**.NET kurulu olmayan bilgisayarlar için tek dosyalık exe üretmek:**
+
+```powershell
+dotnet publish ImageProcessingApp -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true -o yayin
+```
+
+Program `yayin\GoruntuIsleme.exe` olarak oluşur.
 
 ## Kullanım
-1. **Dosya > Resim Aç** ile bir resim seçin (açılmazsa renkli örnek resim kullanılır).
-2. Menüden **Hafta 1 > Ödev ...** seçin. Sonuçlar sağ tarafta başlıklarıyla görünür.
-3. Resim üzerinde fareyi gezdirince alttaki çubukta piksel koordinatı ve R, G, B değerleri yazar.
-4. Bir sonuca çift tıklayınca büyük pencerede açılır ve kaydedilebilir.
-5. **Dosya > Sonuçları Klasöre Kaydet** o ödevin tüm resimlerini PNG olarak kaydeder.
 
-Komut satırından tüm ödevleri varsayılan değerlerle çalıştırıp kaydetmek için:
-`GoruntuIsleme.exe --hepsini-kaydet C:\Sonuclar [resim.jpg]`
+1. **Görsel Aç** ile bir resim seçin veya resmi pencereye sürükleyin. Soldaki dört örnek resim de kullanılabilir.
+2. Soldan haftayı, sonra ödevi seçin. Ödev hemen çalışır ve bütün sonuçları alttaki şeritte sıralanır.
+3. Üstten görünümü seçin: **Karşılaştır**, **İşlenmiş**, **Orijinal** veya **Yan Yana**. Sonucun en-boy oranı farklıysa resimler yan yana gösterilir.
+4. Ödevin parametreleri varsa sağdaki sürgülerle değiştirin. **Sıfırla** varsayılan değerlere döner.
+5. Yanında pencere simgesi olan ödevlerde **Aracı Aç** düğmesine basın.
+6. **Dışa Aktar** seçili sonucu, **Tümünü Kaydet** ödevin bütün resimlerini kaydeder.
 
-## Proje yapısı
-- `Core/RgbImage.cs` – Görüntüyü R, G, B byte matrisleri olarak tutar. Tüm işlemler bu matrisler üzerinde el ile yazılmış döngülerle yapılır (hazır kütüphane fonksiyonu kullanılmaz).
-- `Core/Ops.cs` – Ortak işlemler (gri dönüşüm vb.).
-- `Weeks/Week1.cs` – Hafta 1 ödevleri.
-- `Weeks/Week2.cs`, `Weeks/Week2Algorithms.cs`, `Weeks/Week2/` – Hafta 2 ödev listesi, algoritmaları ve pencereleri.
-- `Weeks/Week3.cs`, `Weeks/Week3Algorithms.cs`, `Weeks/Week3/` – Hafta 3 (geometrik dönüşümler). `Core/Affine.cs` dönüşüm matrisi.
-- `Weeks/Week4*.cs`, `Weeks/Week4/` – Hafta 4 (perspektif). `Core/LinearAlgebra.cs` Gauss-Jordan ve perspektif dönüşüm.
-- `Core/Filters.cs` – Hafta 5-6 filtreleri (Mean, Median, Gauss, mod, piramit, konservatif, Kuwahara, buzlu cam, netleştirme, normalizasyon). `UI/RegionFilterForm.cs` ve `UI/BrushForm.cs` bölge ve fırça araçları.
-- `Weeks/Week7*.cs` – kenar bulma; `Weeks/Week8*.cs` – morfoloji, etiketleme, sayma; `Weeks/Week9*.cs` – aritmetik operatörler; `Weeks/Week10*.cs` – mantıksal operatörler.
-- `UI/FrameSource.cs`, `UI/CameraToolForm.cs` – kamera (Windows.Media.Capture), klasör ve yapay sahne kaynakları.
-- Her hafta `MainForm.Weeks` listesine eklenir.
-- `Cevaplar/` – Yorum ve araştırma isteyen soruların yazılı cevapları.
-- `UI/` – Sonuç kutuları, büyük görüntüleyici, sayı girme penceresi.
+**Toplu çalıştırma:** Pencere açmadan, parametreli ödevleri varsayılan değerleriyle çalıştırıp bütün sonuçları bir klasöre kaydeder. Resim verilmezse örnek resim kullanılır.
 
-## Hafta 1 (slayt 62-71)
+```powershell
+.\GoruntuIsleme.exe --hepsini-kaydet C:\Sonuclar resim.jpg
+```
+
+## Haftalar ve ödevler
+
+| Hafta | Konu | İçerik | Çalışma | Pencereli | Yazılı cevap |
+|:---:|---|---|:---:|:---:|:---:|
+| 1 | **Temel kavramlar** | Örnekleme, nicemleme, bantlar, bit derinliği | 10 | – | – |
+| 2 | **Nokta işlemleri** | Parlaklık, eşikleme, kontrast, histogram, renk paleti | 11 | 10 | [Oku](Cevaplar/Hafta2.md) |
+| 3 | **Geometrik dönüşümler** | Taşıma, aynalama, kaydırma, ölçekleme, döndürme, kırpma | 16 | 11 | [Oku](Cevaplar/Hafta3.md) |
+| 4 | **Perspektif düzeltme** | Gauss-Jordan ile 8 bilinmeyenli dönüşüm | 1 | 1 | [Oku](Cevaplar/Hafta4.md) |
+| 5 | **Bulanıklaştırma** | Mean, Median, Gauss, Kuwahara, konservatif, mod, piramit | 9 | 3 | [Oku](Cevaplar/Hafta5.md) |
+| 6 | **Netleştirme** | Bulanık maske, Laplace, normalizasyon | 6 | 3 | [Oku](Cevaplar/Hafta6.md) |
+| 7 | **Kenar bulma** | Sobel, Prewitt, Canny, LoG, Compass, seam carving | 7 | 1 | [Oku](Cevaplar/Hafta7.md) |
+| 8 | **Morfoloji** | Açma, kapama, bölge etiketleme, nesne ve para sayma | 8 | 4 | [Oku](Cevaplar/Hafta8.md) |
+| 9 | **Aritmetik operatörler** | Harmanlama, arka plan farkı, hareket takibi, FFT | 14 | 12 | [Oku](Cevaplar/Hafta9.md) |
+| 10 | **Mantıksal operatörler** | Maskeleme, bit düzlemleri, optik form okuma | 13 | 5 | [Oku](Cevaplar/Hafta10.md) |
+| 11 | **Hough dönüşümü** | Doğru ve daire tespiti | 6 | 2 | [Oku](Cevaplar/Hafta11.md) |
+
+Yorum ve araştırma isteyen soruların cevapları [`Cevaplar/`](Cevaplar) klasöründedir. Ödevlerin ayrıntıları için haftaya tıklayın:
+
+<details>
+<summary><b>Hafta 1 · Temel kavramlar</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1 | 0 … N gri geçiş matrisi (N değişken, varsayılan 255) |
@@ -44,8 +131,10 @@ Komut satırından tüm ödevleri varsayılan değerlerle çalıştırıp kaydet
 | 8 | 256x256 gri ve renkli görüntü 8 … 1 bit |
 | 8 ek | Slayt 71'deki `new Bitmap(resim, n, n)` kodları (256, 64, 16, 4, 2) |
 
-## Hafta 2 (slayt 58-72)
-Etkileşimli ödevler kendi pencerelerinde açılır (Resim Aç / Sonucu Kaydet).
+</details>
+
+<details>
+<summary><b>Hafta 2 · Nokta işlemleri</b></summary>
 
 | Ödev | Yapılan |
 |---|---|
@@ -60,13 +149,15 @@ Etkileşimli ödevler kendi pencerelerinde açılır (Resim Aç / Sonucu Kaydet)
 | 9 | Gece görüş: kontrast sınırları, orta noktadan kaydırma, bölgesel ışık, otomatik |
 | 10 | Renk paleti: ton/doygunluk alanı, açıklık şeridi, özel renkler, 16 milyon rengin hepsi |
 
-Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
+</details>
 
-## Hafta 3 (slayt 62-75) – Geometrik dönüşümler
+<details>
+<summary><b>Hafta 3 · Geometrik dönüşümler</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1a, 1b | Tıklayarak ve basılı tutarak taşıma (Geometrik Dönüşümler penceresi) |
-| 1c | Merkezden geçen θ açılı eksende aynalama, formülün çıkarılışı `Cevaplar/Hafta3.md` |
+| 1c | Merkezden geçen θ açılı eksende aynalama, formülün çıkarılışı [Cevaplar/Hafta3.md](Cevaplar/Hafta3.md) |
 | 2 | Kenarlardan tutarak kaydırma (shear), art arda kaydırma, piksel kaybı yok |
 | 3 | Tıklanan iki noktadan geçen eksende aynalama |
 | 4 | Büyütme: boşluklu, piksel çoğaltma, interpolasyon |
@@ -80,12 +171,20 @@ Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
 | 12a | İleri dönüşüm boşlukları ve ortalama ile doldurma |
 | 12b | Köşeden üç kaydırma ile açı kadar döndürme, adım adım |
 
-## Hafta 4 (slayt 45) – Perspektif düzeltme
+</details>
+
+<details>
+<summary><b>Hafta 4 · Perspektif düzeltme</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
-| 1 | 1-2-3-4 ve a-b-c-d noktaları fare ile seçilir, 8x8 sistem Gauss-Jordan ile çözülür; alias boşlukları 9 pikselin ortalaması ile doldurulur; ters dönüşüm + interpolasyon ile iyileştirme. Gauss-Jordan araştırması `Cevaplar/Hafta4.md` |
+| 1 | 1-2-3-4 ve a-b-c-d noktaları fare ile seçilir, 8x8 sistem Gauss-Jordan ile çözülür; alias boşlukları 9 pikselin ortalaması ile doldurulur; ters dönüşüm + interpolasyon ile iyileştirme. Gauss-Jordan araştırması [Cevaplar/Hafta4.md](Cevaplar/Hafta4.md) |
 
-## Hafta 5 (slayt 47-60) – Bulanıklaştırma
+</details>
+
+<details>
+<summary><b>Hafta 5 · Bulanıklaştırma</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1 | Mean, Median, Gauss × 3x3, 5x5, 7x7, 9x9 (süreleriyle); tuz-biber gürültüsü ekleme komutu |
@@ -97,7 +196,11 @@ Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
 | 7 | En çok tekrar eden renk (mod) filtresi, süre ölçümü, Mean/Median karşılaştırması |
 | 8 | Piramit çekirdek (1, 3, 5, 7 halkalar), Gauss ile karşılaştırma |
 
-## Hafta 6 (slayt 29-34) – Netleştirme
+</details>
+
+<details>
+<summary><b>Hafta 6 · Netleştirme</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1 | Mean, Median, Gauss ile bulanık maske netleştirme, Laplace |
@@ -106,7 +209,11 @@ Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
 | 4, 6 | Bölge içi net, dışı bulanık; RadioButton ile algoritma seçimi; iç/dış değiştirme |
 | 5 | Fareyi takip eden Sharpen aracı |
 
-## Hafta 7 (slayt 35-48) – Kenar Bulma
+</details>
+
+<details>
+<summary><b>Hafta 7 · Kenar bulma</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1 | Sobel, Prewitt, Canny, bulanıklaştırma ve aşındırma ile kenar |
@@ -114,10 +221,14 @@ Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
 | 3 | Tüm kenar algoritmaları (Roberts, Laplace, LoG, Kirsch, Robinson vb.) |
 | 4 | Compass: Kirsch, Robinson, Prewitt pusula; yöne göre renk |
 | 5 | Siyah zeminde çizgi açısını Sobel ve Compass ile bulma (düz ve dağınık çizgi) |
-| 6 | Notlardaki List<int[,]> şablon programı, sarı kenarlar |
+| 6 | Notlardaki `List<int[,]>` şablon programı, sarı kenarlar |
 | Araştırma | İçerik tabanlı ölçekleme (seam carving) |
 
-## Hafta 8 (slayt 36-39) – Morfoloji ve bölge etiketleme
+</details>
+
+<details>
+<summary><b>Hafta 8 · Morfoloji</b></summary>
+
 | Ödev | Yapılan |
 |---|---|
 | 1 | Ceviz / fındık sayma: zemin ayırma (Otsu), delik doldurma, açma, etiketleme, alanla 2-ortalama sınıflama; 5 örnek resim |
@@ -126,7 +237,11 @@ Yorum ve açıklamalar: `Cevaplar/Hafta2.md`.
 | 3b | Kenar açıklıklarını kapama; menüden şablon / işlem, RGB aralığı ile morfoloji aracı |
 | 4 | 25 kr / 50 kr / 1 TL sayma (çap oranı), toplam tutar, kenar deseni ile yazı / tura |
 
-## Hafta 9 (slayt 26-69) – Aritmetik operatörler
+</details>
+
+<details>
+<summary><b>Hafta 9 · Aritmetik operatörler</b></summary>
+
 Kamera gerektiren ödevlerde görüntü kaynağı seçilir: web kamerası, klasördeki resimler (video kareleri), yapay sahne veya açık resim.
 
 | Ödev | Yapılan |
@@ -144,7 +259,11 @@ Kamera gerektiren ödevlerde görüntü kaynağı seçilir: web kamerası, klas�
 | 12 | Sadece büyük ve sürekli hareketleri algılama |
 | Araştırma 2 | FFT spektrumu, frekans filtreleri, logaritma, histogram eşitleme |
 
-## Hafta 10 (slayt 26-56) – Mantıksal operatörler
+</details>
+
+<details>
+<summary><b>Hafta 10 · Mantıksal operatörler</b></summary>
+
 | Ödev / Uygulama | Yapılan |
 |---|---|
 | Araç | AND, OR, XOR, NAND, NOR, XNOR, NOT; iki resim veya sabit; gri ya da siyah-beyaz |
@@ -157,7 +276,11 @@ Kamera gerektiren ödevlerde görüntü kaynağı seçilir: web kamerası, klas�
 | 3 | 0. bit hariç tüm bitler (AND 254) |
 | 4 | Bit kaydırma: sağa, sola (atma / kırpma), dairesel |
 
-## Hafta 11 – Hough dönüşümü
+</details>
+
+<details>
+<summary><b>Hafta 11 · Hough dönüşümü</b></summary>
+
 W11 notlarında numaralı ödev yoktur. Notlarda anlatılan yöntem ve program uygulandı.
 
 | Konu | Yapılan |
@@ -167,3 +290,74 @@ W11 notlarında numaralı ödev yoktur. Notlarda anlatılan yöntem ve program u
 | Doğru tespiti | Kesik ve gürültülü çizgiler; açık resimde Canny + Hough |
 | Daire aracı | Notlardaki adımlar: gri, Gauss, Canny, A[a, b, r], oylama, eşik; yarıçap dilimi gösterilir |
 | Daire tespiti | Kesik, örtüşen, gürültülü daireler ve Hafta 8 madeni paraları |
+
+</details>
+
+## Nasıl çalışır?
+
+```mermaid
+flowchart LR
+    UI["Arayüz<br/>React + TypeScript<br/>(WebView2 içinde)"]
+    MF["MainForm<br/>pencere ve dosya işlemleri"]
+    SS["StudioService<br/>ödevi çalıştırır"]
+    WK["Weeks<br/>11 haftanın ödevleri"]
+    CR["Core<br/>piksel matrisleri ve algoritmalar"]
+    TF["Araç pencereleri<br/>WinForms"]
+
+    UI -- "JSON mesajı" --> MF
+    MF --> SS --> WK --> CR
+    SS -. "sonuç resimleri" .-> UI
+    MF -- "Aracı Aç" --> TF --> CR
+```
+
+- Arayüz yalnızca gösterir. Bütün görüntü işleme C# tarafında yapılır.
+- `RgbImage` görüntüyü R, G ve B için ayrı `byte[,]` matrislerinde tutar. Bütün işlemler bu matrisler üzerinde çalışır.
+- Ödevler arka planda çalışır, bu yüzden uzun süren bir işlem pencereyi dondurmaz.
+- Araç pencereleri de arayüzle aynı renkleri, yazı tiplerini ve başlık çubuğunu kullanır.
+
+## Proje yapısı
+
+```text
+goruntu_isleme/
+├─ ImageProcessingApp.sln
+├─ ImageProcessingApp/          C# uygulaması
+│  ├─ Core/                     RgbImage, filtreler, dönüşüm matrisleri, doğrusal cebir
+│  ├─ Weeks/                    Haftaların ödev listeleri, algoritmaları ve pencereleri
+│  ├─ Studio/                   Arayüz ile algoritmalar arasındaki köprü
+│  ├─ UI/                       Araç pencerelerinin ortak parçaları (tema, düğme, sürgü, kamera)
+│  ├─ MainForm.cs               Ana pencere
+│  └─ Program.cs                Giriş noktası ve toplu çalıştırma
+├─ ui/                          Arayüzün React kaynağı
+│  ├─ src/
+│  └─ dist/                     Derlenmiş hali, exe'nin içine gömülür
+├─ Cevaplar/                    Yorum ve araştırma sorularının yazılı cevapları
+└─ docs/                        README görselleri
+```
+
+## Geliştirme
+
+**Yeni ödev eklemek:** İlgili haftanın dosyasındaki (`Weeks/WeekN.cs`) listeye bir kayıt eklenir. Ödev arayüzde kendiliğinden görünür, `AskNumber` ile sorulan her sayı da sağda sürgüye dönüşür.
+
+```csharp
+new("Ödev 9 - Negatif",
+    "Her kanal için 255 - değer hesaplanır, sonra seçilen miktar kadar aydınlatılır.",
+    host =>
+    {
+        int? ek = host.AskNumber("Ödev 9", "Eklenecek parlaklık:", 0, 0, 100);
+        return ek == null ? null : Negatif(host.InputImage, ek.Value);
+    }),
+```
+
+**Arayüzü değiştirmek:** Node.js gerekir. Derlenen `ui/dist` klasörü de commit edilmelidir.
+
+```powershell
+cd ui
+npm install
+npm run build
+```
+
+**Kullanılan bileşenler:** [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), [React](https://react.dev), [Vite](https://vite.dev), [Lucide](https://lucide.dev) simgeleri, [DM Sans ve DM Mono](https://fonts.google.com/specimen/DM+Sans) yazı tipleri.
+
+---
+
+<p align="center"><b>Mehmet Sayman</b> · Görüntü İşleme dersi projesi</p>
